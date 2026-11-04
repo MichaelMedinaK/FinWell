@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "MoneyAccount" ADD COLUMN     "balanceUpdatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

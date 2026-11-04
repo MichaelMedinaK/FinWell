@@ -1,7 +1,7 @@
 'use client';
 
 import { Loader2, Plus } from 'lucide-react';
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { DEBT_TYPE_LABELS, DEBT_TYPES } from '@/domain/debt';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { createDebtAction } from '@/server/actions/debt-actions';
@@ -9,10 +9,14 @@ import { FormField } from '@/components/ui/FormField';
 import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
 
-export function DebtForm() {
+export function DebtForm({ onSaved }: { onSaved?: () => void }) {
   const [state, formAction, isPending] = useActionState(createDebtAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
   const errors = state.errors ?? {};
+
+  useEffect(() => {
+    if (state.status === 'success') onSaved?.();
+  }, [state, onSaved]);
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>

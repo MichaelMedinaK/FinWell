@@ -33,3 +33,14 @@ export function parseMoneyAccountInput(values: RawFormValues): ValidationResult<
 
   return { success: true, data: { name, kind, currency, initialBalance } };
 }
+
+export interface AccountBalanceInput {
+  balance: number;
+}
+
+export function parseAccountBalanceInput(values: RawFormValues): ValidationResult<AccountBalanceInput> {
+  const balance = parseNumber(readText(values, 'balance'));
+  if (balance === null) return { success: false, errors: { balance: 'Ingresa un saldo válido.' } };
+
+  return { success: true, data: { balance } };
+}

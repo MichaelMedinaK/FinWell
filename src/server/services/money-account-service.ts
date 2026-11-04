@@ -1,4 +1,4 @@
-import { computeAccountBalance } from '@/domain/account';
+import { computeAccountBalance, initialBalanceFor } from '@/domain/account';
 import { prisma } from '@/lib/prisma';
 import type { MoneyAccountInput } from '@/lib/validation/money-account-input';
 
@@ -21,6 +21,24 @@ export async function listAccountsWithBalance(userId: string) {
 
 export function createMoneyAccount(userId: string, input: MoneyAccountInput) {
   return prisma.moneyAccount.create({ data: { ...input, userId } });
+}
+
+// Guarda el saldo que el usuario declara hoy: recalcula el saldo inicial para conservar sus movimientos.
+export async function updateAccountBalance(userId: string, id: string, balance: number): Promise<boolean> {
+  const [account, movements] = await Promise.all([
+    prisma.moneyAccount.findFirst({ where: { id, userId }, select: { id: true } }),
+    prisma.transaction.groupBy({ by: ['type'], where: { userId, accountId: id }, _sum: { amount: true } }),
+  ]);
+  if (!account) return false;
+
+  await prisma.moneyAccount.update({
+    where: { id: account.id },
+    data: {
+      initialBalance: initialBalanceFor(balance, movements.map((movement) => ({ type: movement.type, amount: movement._sum.amount ?? 0 }))),
+      balanceUpdatedAt: new Date(),
+    },
+  });
+  return true;
 }
 
 export function deleteMoneyAccount(userId: string, id: string) {

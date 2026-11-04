@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { computeAccountBalance, isAccountKind, isCurrencyCode } from '../account';
+import { BALANCE_REMINDER_DAYS, buildBalanceReminder, computeAccountBalance, daysSinceBalanceUpdate, initialBalanceFor, isAccountKind, isCurrencyCode } from '../account';
 import { addMonths, parseDateOnly } from '../dates';
 import { applyInstallmentPayment } from '../debt';
 import { isSubtypeOf } from '../transaction';
 
 const date = (value: string) => parseDateOnly(value)!;
+// Marca de tiempo al mediodía local: evita que el huso horario desplace el día al normalizar.
+const timestampOn = (value: string) => {
+  const day = date(value);
+  return new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12);
+};
 
 describe('computeAccountBalance', () => {
   it('suma entradas y resta salidas al saldo inicial', () => {
@@ -26,6 +31,60 @@ describe('validadores de cuenta', () => {
     expect(isAccountKind('X')).toBe(false);
     expect(isCurrencyCode('USD')).toBe(true);
     expect(isCurrencyCode('usd')).toBe(false);
+  });
+});
+
+describe('initialBalanceFor', () => {
+  it('recalcula el saldo inicial para que el saldo actual sea el declarado', () => {
+    const movements = [
+      { type: 'INCOME', amount: 100 },
+      { type: 'EXPENSE', amount: 30 },
+    ];
+    const initialBalance = initialBalanceFor(200, movements);
+    expect(initialBalance).toBe(130);
+    expect(computeAccountBalance(initialBalance, movements)).toBe(200);
+  });
+});
+
+describe('daysSinceBalanceUpdate', () => {
+  it('cuenta los días desde la última confirmación del saldo', () => {
+    expect(daysSinceBalanceUpdate(timestampOn('2026-03-06'), date('2026-03-10'))).toBe(4);
+    expect(daysSinceBalanceUpdate(timestampOn('2026-03-10'), date('2026-03-10'))).toBe(0);
+  });
+
+  it('nunca devuelve días negativos', () => {
+    expect(daysSinceBalanceUpdate(timestampOn('2026-03-12'), date('2026-03-10'))).toBe(0);
+  });
+});
+
+describe('buildBalanceReminder', () => {
+  it('pide registrar el dinero inicial cuando no hay cuentas', () => {
+    expect(buildBalanceReminder([], date('2026-03-10'))).toEqual({ kind: 'NO_ACCOUNTS' });
+  });
+
+  it('no recuerda nada dentro de la ventana permitida', () => {
+    const accounts = [{ id: '1', name: 'Banco', balanceUpdatedAt: timestampOn('2026-03-07') }];
+    expect(daysSinceBalanceUpdate(accounts[0].balanceUpdatedAt, date('2026-03-10'))).toBe(BALANCE_REMINDER_DAYS);
+    expect(buildBalanceReminder(accounts, date('2026-03-10'))).toBeNull();
+  });
+
+  it('lista las cuentas atrasadas de la más antigua a la más reciente', () => {
+    const reminder = buildBalanceReminder(
+      [
+        { id: '1', name: 'Banco', balanceUpdatedAt: timestampOn('2026-03-06') },
+        { id: '2', name: 'Efectivo', balanceUpdatedAt: timestampOn('2026-02-28') },
+        { id: '3', name: 'Billetera', balanceUpdatedAt: timestampOn('2026-03-09') },
+      ],
+      date('2026-03-10'),
+    );
+
+    expect(reminder).toEqual({
+      kind: 'STALE_BALANCES',
+      accounts: [
+        { id: '2', name: 'Efectivo', daysSinceUpdate: 10 },
+        { id: '1', name: 'Banco', daysSinceUpdate: 4 },
+      ],
+    });
   });
 });
 

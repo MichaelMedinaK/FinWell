@@ -4,10 +4,12 @@ import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { requireCompleteUser } from '@/server/auth/session';
 import { listDebtAlerts } from '@/server/services/debt-service';
+import { listPersonalAlerts } from '@/server/services/personal-record-service';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireCompleteUser();
-  const alertCount = (await listDebtAlerts(user.id)).length;
+  const [debtAlerts, personal] = await Promise.all([listDebtAlerts(user.id), listPersonalAlerts(user.id)]);
+  const alertCount = debtAlerts.length + personal.debts.length + personal.notes.length;
   const displayName = user.name ?? user.email;
 
   return (

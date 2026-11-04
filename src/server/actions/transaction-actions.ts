@@ -2,11 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/form-state';
-import { parseMoneyAccountInput } from '@/lib/validation/money-account-input';
+import { parseAccountBalanceInput, parseMoneyAccountInput } from '@/lib/validation/money-account-input';
 import { parseTransactionInput } from '@/lib/validation/transaction-input';
 import { requireUserId } from '@/server/auth/session';
 import { isPersistenceError, PERSISTENCE_ERROR_MESSAGE } from '@/server/persistence-errors';
-import { createMoneyAccount, deleteMoneyAccount } from '@/server/services/money-account-service';
+import { createMoneyAccount, deleteMoneyAccount, updateAccountBalance } from '@/server/services/money-account-service';
 import { createTransaction, deleteTransaction, InvalidReferenceError } from '@/server/services/transaction-service';
 
 export async function createTransactionAction(_previousState: FormState, formData: FormData): Promise<FormState> {
@@ -44,6 +44,25 @@ export async function createMoneyAccountAction(_previousState: FormState, formDa
 
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'Cuenta agregada.' };
+}
+
+export async function updateMoneyAccountBalanceAction(accountId: string, _previousState: FormState, formData: FormData): Promise<FormState> {
+  const userId = await requireUserId();
+  const result = parseAccountBalanceInput(Object.fromEntries(formData));
+  if (!result.success) {
+    return { status: 'error', message: 'Revisa los campos marcados.', errors: result.errors };
+  }
+
+  try {
+    const updated = await updateAccountBalance(userId, accountId, result.data.balance);
+    if (!updated) return { status: 'error', message: 'No encontramos esa cuenta.' };
+  } catch (error) {
+    if (isPersistenceError(error)) return { status: 'error', message: PERSISTENCE_ERROR_MESSAGE };
+    throw error;
+  }
+
+  revalidatePath('/', 'layout');
+  return { status: 'success', message: 'Saldo actualizado.' };
 }
 
 export async function deleteMoneyAccountAction(id: string): Promise<void> {

@@ -24,6 +24,12 @@ export function formatDate(date: Date): string {
   return fullDateFormatter.format(date);
 }
 
+export function formatDaysAgo(days: number): string {
+  if (days <= 0) return 'hoy';
+  if (days === 1) return 'ayer';
+  return `hace ${days} días`;
+}
+
 export function formatWeekday(date: Date): string {
   return weekdayFormatter.format(date).replace('.', '');
 }

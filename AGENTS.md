@@ -40,6 +40,7 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca
 - `requireCompleteUser()` exige fecha de nacimiento **y** onboarding (`onboardedAt`); si falta, redirige a `/completar-perfil` o `/bienvenida`. `/bienvenida` usa `requireUserWithProfile()` para no entrar en bucle.
 - Carga de deudas (`src/domain/financial-health.ts`): cuotas mensuales / ingreso. Umbrales: < 30 % saludable, < 50 % moderada, resto alta. Cambiar solo ahí.
 - Cuentas de dinero (`MoneyAccount`, no confundir con `Account` de Auth.js): cada una tiene moneda propia. El balance general solo cuenta cuentas en `APP_CURRENCY` y movimientos sin cuenta; las demás se muestran en su moneda. Un movimiento `DEBT_PAYMENT` actualiza la deuda vía `applyInstallmentPayment`.
+- Recordatorio de saldos: `balanceUpdatedAt` marca la última confirmación del saldo; `buildBalanceReminder` ([account.ts](src/domain/account.ts)) avisa si no hay cuentas o si alguna lleva más de `BALANCE_REMINDER_DAYS` (3) días sin confirmar. Confirmar el saldo recalcula `initialBalance` (`initialBalanceFor`) para no perder los movimientos.
 - Rutas públicas en `src/app/(auth)/`. Usuarios sin `birthDate` (Google) se redirigen a `/completar-perfil`.
 - No activar `allowDangerousEmailAccountLinking`: evita el secuestro de cuentas por correo.
 - Secretos (`AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `GMAIL_APP_PASSWORD`) solo en `.env.local`; nunca en `.env` ni en el código.

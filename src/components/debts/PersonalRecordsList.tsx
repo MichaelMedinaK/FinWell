@@ -1,0 +1,57 @@
+import type { PersonalDebt, PersonalNote } from '@prisma/client';
+import { ArrowDownLeft, ArrowUpRight, Bell, Check, RotateCcw, StickyNote } from 'lucide-react';
+import { formatCurrency, formatDate } from '@/lib/format';
+import {
+  deletePersonalDebtAction, deletePersonalNoteAction,
+  setPersonalDebtSettledAction, setPersonalNoteCompletedAction,
+} from '@/server/actions/personal-record-actions';
+import { DeleteButton } from '@/components/ui/DeleteButton';
+
+export function PersonalRecordsList({ debts, notes }: { debts: PersonalDebt[]; notes: PersonalNote[] }) {
+  return (
+    <div className="space-y-3">
+      {debts.map((debt) => (
+        <article key={debt.id} className="card min-w-0 space-y-3">
+          <header className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className={`flex items-center gap-1 text-xs font-medium ${debt.direction === 'RECEIVABLE' ? 'text-emerald-700' : 'text-sky-700'}`}>
+                {debt.direction === 'RECEIVABLE' ? <ArrowDownLeft className="h-4 w-4 shrink-0" aria-hidden /> : <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />}
+                {debt.direction === 'RECEIVABLE' ? 'Me deben' : 'Debo'}{debt.settled ? ' · Saldado' : ''}
+              </p>
+              <h3 className="mt-1 break-words font-semibold text-slate-900">{debt.reference}</h3>
+            </div>
+            <DeleteButton action={deletePersonalDebtAction.bind(null, debt.id)} confirmMessage={`¿Eliminar el compromiso "${debt.reference}"?`} label={`Eliminar ${debt.reference}`} />
+          </header>
+          <p className="break-all text-lg font-bold text-slate-900">{formatCurrency(debt.amount)}</p>
+          <p className="text-xs text-slate-500">{debt.dueDate ? `Fecha de pago: ${formatDate(debt.dueDate)}` : 'Sin fecha de pago'}</p>
+          {debt.notes && <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{debt.notes}</p>}
+          <form action={setPersonalDebtSettledAction.bind(null, debt.id, !debt.settled)}>
+            <button type="submit" className="btn-secondary w-full">
+              {debt.settled ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
+              {debt.settled ? 'Volver a pendiente' : 'Marcar como saldado'}
+            </button>
+          </form>
+        </article>
+      ))}
+      {notes.map((note) => (
+        <article key={note.id} className="card min-w-0 space-y-3">
+          <header className="flex items-start justify-between gap-3">
+            <p className="flex items-center gap-2 text-xs text-slate-500">
+              <StickyNote className="h-4 w-4 shrink-0" aria-hidden />
+              {formatDate(note.createdAt)}{note.completed ? ' · Realizada' : ''}
+            </p>
+            <DeleteButton action={deletePersonalNoteAction.bind(null, note.id)} confirmMessage="¿Eliminar esta nota?" label="Eliminar nota" />
+          </header>
+          <p className="whitespace-pre-wrap break-words text-sm text-slate-900">{note.content}</p>
+          {note.reminderDate && <p className="flex items-center gap-2 text-xs text-sky-700"><Bell className="h-4 w-4 shrink-0" aria-hidden />{formatDate(note.reminderDate)}</p>}
+          <form action={setPersonalNoteCompletedAction.bind(null, note.id, !note.completed)}>
+            <button type="submit" className="btn-secondary w-full">
+              {note.completed ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
+              {note.completed ? 'Volver a pendiente' : 'Marcar como realizada'}
+            </button>
+          </form>
+        </article>
+      ))}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { toDateKey, today } from '@/domain/dates';
 import { AccountsPanel } from '@/components/accounts/AccountsPanel';
+import { BalanceReminderCard } from '@/components/accounts/BalanceReminderCard';
 import { TransactionForm } from '@/components/transactions/TransactionForm';
 import { AlertsPanel } from '@/components/alerts/AlertsPanel';
 import { BalanceCard } from '@/components/dashboard/BalanceCard';
@@ -12,11 +13,13 @@ import { getDashboardData } from '@/server/services/dashboard-service';
 
 export default async function DashboardPage() {
   const user = await requireCompleteUser();
-  const { balance, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments, accounts, debtOptions } = await getDashboardData(user.id);
+  const { balance, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments, accounts, debtOptions, balanceReminder } = await getDashboardData(user.id);
 
   return (
     <div className="space-y-6">
       <PageHeader title="Bienestar financiero" description="Tu resumen de entradas, salidas y pagos próximos." />
+
+      <BalanceReminderCard reminder={balanceReminder} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
         <div className="order-2 space-y-6 lg:order-1">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMoneyAccountInput } from '../money-account-input';
+import { parseAccountBalanceInput, parseMoneyAccountInput } from '../money-account-input';
 import { parseTransactionInput } from '../transaction-input';
 
 const validExpense = { type: 'EXPENSE', subtype: 'DAILY', amount: '1500', description: 'Café', date: '2026-03-10' };
@@ -45,5 +45,16 @@ describe('parseMoneyAccountInput', () => {
   it('rechaza nombre vacío y tipo inválido', () => {
     const result = parseMoneyAccountInput({ name: '', kind: 'NOPE', currency: 'CLP' });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('parseAccountBalanceInput', () => {
+  it('acepta saldos negativos y con decimales', () => {
+    expect(parseAccountBalanceInput({ balance: '-1500.5' })).toEqual({ success: true, data: { balance: -1500.5 } });
+  });
+
+  it('rechaza un saldo vacío o no numérico', () => {
+    expect(parseAccountBalanceInput({ balance: '' }).success).toBe(false);
+    expect(parseAccountBalanceInput({ balance: 'mucho' }).success).toBe(false);
   });
 });

@@ -1,3 +1,5 @@
+import { daysBetween, toDateOnly, today } from './dates';
+
 export const ACCOUNT_KINDS = ['BANK', 'WALLET', 'CASH', 'OTHER'] as const;
 export type AccountKind = (typeof ACCOUNT_KINDS)[number];
 
@@ -29,3 +31,41 @@ export function computeAccountBalance(initialBalance: number, movements: readonl
     initialBalance,
   );
 }
+
+// Al confirmar el saldo real se recalcula el saldo inicial para no perder los movimientos ya registrados.
+export function initialBalanceFor(targetBalance: number, movements: readonly MovementRecord[]): number {
+  return targetBalance - computeAccountBalance(0, movements);
+}
+
+// Días que una cuenta puede pasar sin confirmar su saldo antes de recordárselo al usuario.
+export const BALANCE_REMINDER_DAYS = 3;
+
+export interface AccountBalanceRecord {
+  id: string;
+  name: string;
+  balanceUpdatedAt: Date;
+}
+
+export interface StaleAccount {
+  id: string;
+  name: string;
+  daysSinceUpdate: number;
+}
+
+export type BalanceReminder = { kind: 'NO_ACCOUNTS' } | { kind: 'STALE_BALANCES'; accounts: StaleAccount[] };
+
+export function daysSinceBalanceUpdate(balanceUpdatedAt: Date, referenceDay: Date = today()): number {
+  return Math.max(0, daysBetween(toDateOnly(balanceUpdatedAt), referenceDay));
+}
+
+export function buildBalanceReminder(accounts: readonly AccountBalanceRecord[], referenceDay: Date = today()): BalanceReminder | null {
+  if (accounts.length === 0) return { kind: 'NO_ACCOUNTS' };
+
+  const stale = accounts
+    .map((account) => ({ id: account.id, name: account.name, daysSinceUpdate: daysSinceBalanceUpdate(account.balanceUpdatedAt, referenceDay) }))
+    .filter((account) => account.daysSinceUpdate > BALANCE_REMINDER_DAYS)
+    .sort((a, b) => b.daysSinceUpdate - a.daysSinceUpdate);
+
+  return stale.length > 0 ? { kind: 'STALE_BALANCES', accounts: stale } : null;
+}
+

@@ -1,7 +1,7 @@
 # Guía de uso · FinWell
 
 > Documento vivo: actualízalo cada vez que se agregue o cambie una funcionalidad.
-> Última actualización: 27-10-2026 · Versión 0.7.0
+> Última actualización: 28-10-2026 · Versión 0.8.0
 
 ## 1. Primeros pasos
 
@@ -49,7 +49,7 @@ Luego, en el navegador, elige **"Instalar aplicación"** (PC) o **"Agregar a pan
 | Celular | Barra inferior: Inicio · Movimientos · Deudas · Alertas |
 | PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas y tarjetas · Alertas |
 
-El número rojo sobre **Alertas** indica cuántos pagos requieren atención.
+El número rojo sobre **Alertas** incluye pagos, cobros y recordatorios pendientes que requieren atención.
 
 ### Tema claro / oscuro
 
@@ -60,7 +60,8 @@ Toca el botón de sol / luna / monitor (en la barra lateral en PC, arriba a la d
 El panel principal permite registrar todo sin cambiar de pantalla:
 
 - **Registrar movimiento**: elige Entrada o Salida y su tipo. Salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro*. Entradas: *fijo*, *variable / informal* u *otro*. Opcionalmente indica la cuenta. Al pagar una deuda, FinWell descuenta el monto adeudado, baja una cuota y mueve el próximo vencimiento un mes.
-- **Mis cuentas**: crea cuentas (banco, Mercado Pago, efectivo, dólares físicos…) con su moneda y saldo actual. Los movimientos asociados a una cuenta actualizan su saldo. Eliminar una cuenta borra también sus movimientos.
+- **Recordatorio de saldos**: al entrar, si aún no tienes cuentas, FinWell te pide registrar con cuánto dinero partes. Si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, aparece un aviso con las cuentas atrasadas.
+- **Mis cuentas**: crea cuentas (banco, Mercado Pago, efectivo, dólares físicos…) con su moneda y saldo actual. Los movimientos asociados a una cuenta actualizan su saldo. Cada cuenta muestra cuándo confirmaste su saldo por última vez y el enlace **Actualizar saldo** para corregirlo con lo que tienes hoy (FinWell ajusta el saldo inicial y conserva tus movimientos). Eliminar una cuenta borra también sus movimientos.
 - **Balance actual**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance.
 - **Neto del mes**, **entradas / salidas** de hoy y del mes.
 - **Pagos próximos** y **gráficos** de 7 días y 6 meses.
@@ -82,6 +83,20 @@ Lista de los últimos movimientos con el mismo formulario de registro.
 Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo de la cuenta se recalcula, pero una deuda ya pagada no se revierte).
 
 ## 5. Deudas y tarjetas de crédito
+
+### Debo / Me deben
+
+En **Deudas**, pulsa **Añadir compromiso** y elige **Debo** o **Me deben**. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
+
+Puedes **Marcar como saldado** cuando pagues o te paguen, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
+
+### Notas y recordatorios
+
+En **Notas y recordatorios**, pulsa **Añadir nota** y escribe, por ejemplo, "Derek me pagó por Mercado Pago". Puedes añadir una fecha en **Recordar el**, o guardar solo el texto. Las notas y los compromisos con fecha aparecen en **Alertas** desde cinco días antes y permanecen mientras estén pendientes, incluso si su fecha ya pasó. No se envían notificaciones fuera de la app.
+
+Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su contenido; puedes volver a dejarla pendiente o eliminarla. Las notas admiten hasta 2000 caracteres y son privadas de tu cuenta.
+
+### Deudas en cuotas y tarjetas
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
@@ -112,6 +127,8 @@ Cada deuda muestra un texto ("Vence hoy", "Vence en 3 días", "Venció ayer"…)
 ## 6. Alertas
 
 Lista todas las deudas **vencidas** o que vencen en los **próximos 5 días**, de la más urgente a la menos urgente.
+
+También incluye los compromisos personales no saldados y las notas no realizadas con fecha en esa misma ventana. Los registros sin fecha se conservan en **Deudas**, pero no generan alertas.
 
 ## 7. Configuración
 
@@ -157,6 +174,8 @@ Si el servidor falla al iniciar sesión, la app muestra "No pudimos conectar con
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 29-10-2026 | 0.9.0 | Recordatorio al iniciar para registrar el dinero inicial y para actualizar los saldos con más de 3 días sin confirmar, con edición de saldo por cuenta. |
+| 28-10-2026 | 0.8.0 | Compromisos Debo / Me deben con fecha opcional, notas y recordatorios privados, estados saldado/realizada y alertas personales. |
 | 23-10-2026 | 0.1.0 | Versión inicial: resumen, movimientos, deudas/tarjetas, alertas y PWA. |
 | 23-10-2026 | 0.2.0 | Registro e inicio de sesión (correo/clave y Google), completar perfil, cerrar sesión y datos por usuario. Se eliminó la caché offline de páginas. |
 | 23-10-2026 | 0.3.0 | Asistente de bienvenida (ingreso mensual y deudas conocidas) y tarjeta "Carga de deudas" en el Resumen. |

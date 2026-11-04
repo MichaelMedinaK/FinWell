@@ -1,3 +1,4 @@
+import { buildBalanceReminder } from '@/domain/account';
 import { startOfMonthOffset, today } from '@/domain/dates';
 import { sumMonthlyInstallments } from '@/domain/financial-health';
 import { buildDailyFlows, buildMonthlyFlows, summarizePeriod } from '@/domain/transaction';
@@ -24,6 +25,7 @@ export async function getDashboardData(userId: string, referenceDay: Date = toda
     balance,
     accounts,
     debtOptions,
+    balanceReminder: buildBalanceReminder(accounts, referenceDay),
     summary: summarizePeriod(transactions, referenceDay),
     dailyFlows: buildDailyFlows(transactions, referenceDay, DAILY_CHART_DAYS),
     monthlyFlows: buildMonthlyFlows(transactions, referenceDay, MONTHLY_CHART_MONTHS),

@@ -40,6 +40,35 @@ model User {
   moneyAccounts MoneyAccount[]
   fixedExpenses FixedExpense[]
   resetTokens   PasswordResetToken[]
+  personalDebts PersonalDebt[]
+  personalNotes PersonalNote[]
+}
+
+model PersonalDebt {
+  id        String   @id @default(cuid())
+  userId    String
+  direction String
+  reference String
+  amount    Float
+  dueDate   DateTime?
+  notes     String?
+  settled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, settled, dueDate])
+}
+
+model PersonalNote {
+  id           String   @id @default(cuid())
+  userId       String
+  content      String
+  reminderDate DateTime?
+  completed    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completed, reminderDate])
 }
 
 model FixedExpense {
@@ -121,6 +150,8 @@ model MoneyAccount {
   kind           String // BANK | WALLET | CASH | OTHER
   currency       String // ISO 4217, ej: CLP | USD
   initialBalance Float         @default(0)
+  // Última vez que el usuario confirmó el saldo real; base del recordatorio de actualización.
+  balanceUpdatedAt DateTime    @default(now())
   createdAt      DateTime      @default(now())
   user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions   Transaction[]
