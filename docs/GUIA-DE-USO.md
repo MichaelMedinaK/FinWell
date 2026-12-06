@@ -86,7 +86,7 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**, ordenada por fecha límite: en el celular, una tarjeta por deuda; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En cada una puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**, ordenada por fecha límite: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
 
 ### Cobros y compromisos
 

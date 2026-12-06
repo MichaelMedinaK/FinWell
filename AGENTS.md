@@ -47,6 +47,20 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca
 - Recuperación de clave: token aleatorio de un solo uso, solo se guarda su hash (`PasswordResetToken`, 60 min); `forgot` responde igual exista o no el correo. `signInWithPassword` distingue `CredentialsSignin` (clave incorrecta) de otros `AuthError` (falla del servicio).
 - El service worker no cachea páginas HTML para no dejar datos privados en el dispositivo.
 
+## Deudas, cobros y notas (`/deudas`)
+
+- Tipos de deuda en `DEBT_TYPES` ([debt.ts](src/domain/debt.ts)): `DEBT` (un solo pago), `INSTALLMENT_PURCHASE` (compra en cuotas) y `CREDIT_CARD`. `usesInstallments(type)` decide si aplican las cuotas: el formulario solo muestra "Cuotas restantes" para los dos últimos y la validación guarda `remainingInstallments = 1` en `DEBT`.
+- **No hay tasa de interés** en formularios, tabla ni validación. La columna `Debt.interestRate` sigue en la base (opcional, sin uso); no reintroducirla sin pedirlo.
+- Conceptos ([debt-concept.ts](src/domain/debt-concept.ts)): catálogo fijo `FIXED_DEBT_CONCEPTS` (editable solo en código) más conceptos propios por usuario en `DebtConcept` (`listCustomDebtConcepts`). El campo "Concepto" del formulario sugiere ambos; los nuevos se guardan solo para ese usuario.
+- Las deudas se pueden editar y marcar como pagadas (`paidAt`); las pagadas no cuentan en el total ni en los contadores. La lista es una tabla ([DebtTable.tsx](src/components/debts/DebtTable.tsx)) ordenada por fecha límite.
+- Cobros y compromisos (`PersonalDebt`) y notas (`PersonalNote`): no afectan el balance ni la carga de deudas. El botón **Ingresar cobro** crea siempre `direction = 'RECEIVABLE'` (no se pregunta "Debo / Me deben"); `PAYABLE` queda solo por registros antiguos. Aparecen en Alertas desde 5 días antes y mientras estén pendientes.
+- Parte superior de la página: [DebtActions.tsx](src/components/debts/DebtActions.tsx) con dos botones compactos (**Ingresar deuda**, **Ingresar cobro**) que despliegan su formulario; el título "Deudas" va en el encabezado (en móvil, solo `sr-only` en la página).
+
+## Navegación y marca
+
+- [BrandLogo.tsx](src/components/layout/BrandLogo.tsx) es siempre un enlace a `/` (sidebar, encabezado móvil, acceso y bienvenida); usarlo en cualquier vista nueva en lugar de duplicar el logo.
+- Encabezado móvil ([MobileHeader.tsx](src/components/layout/MobileHeader.tsx)): solo el ícono del logo + título de la página (sale de `NAV_ITEMS`) y el botón **Menú**; cerrar sesión y tema viven dentro del menú. Las etiquetas de navegación están en [nav-items.ts](src/components/layout/nav-items.ts) (la de Deudas es "Deudas").
+
 ## Convenciones clave
 
 - **Fechas de negocio** en medianoche UTC: usar siempre los helpers de [dates.ts](src/domain/dates.ts) (`parseDateOnly`, `toDateOnly`, `daysBetween`…), nunca `new Date(string)` directo. Formatear con `timeZone: 'UTC'` ([format.ts](src/lib/format.ts)).

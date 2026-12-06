@@ -88,7 +88,8 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 - **Bienvenida (`/bienvenida`)**: asistente de 4 pasos tras el registro para cargar ingreso mensual promedio y deudas conocidas (se puede omitir).
 - **Dashboard**: balance actual, entradas/salidas del día y del mes, gráficos de 7 días y 6 meses, y "Carga de deudas" (cuotas / ingreso) si el usuario indicó su ingreso.
 - **Movimientos**: registro y eliminación de entradas y salidas.
-- **Deudas y tarjetas**: crear, listar y eliminar, con fecha límite de pago e indicador de urgencia.
+- **Deudas**: botones **Ingresar deuda** / **Ingresar cobro**, tabla ordenada por fecha límite, tipos Deuda / Compra en cuotas / Tarjeta de crédito (las cuotas solo aplican a los dos últimos), conceptos precargados y propios, y marcar como pagada.
+- **Cobros y notas**: dinero que te deben y recordatorios privados, con avisos en Alertas.
 - **Alertas**: deudas que vencen en los próximos 5 días (y las ya vencidas), con contador en la navegación.
 - **PWA**: manifest instalable y service worker (activo en `npm run build && npm start`). Solo cachea recursos estáticos; las páginas con datos privados no se guardan en el dispositivo.
 
