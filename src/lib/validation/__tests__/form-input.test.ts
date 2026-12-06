@@ -8,7 +8,6 @@ describe('parseDebtInput', () => {
     type: 'CREDIT_CARD',
     totalAmount: '450000',
     remainingInstallments: '6',
-    interestRate: '',
     dueDate: '2026-10-25',
   };
 
@@ -21,25 +20,34 @@ describe('parseDebtInput', () => {
         type: 'CREDIT_CARD',
         totalAmount: 450000,
         remainingInstallments: 6,
-        interestRate: null,
         dueDate: new Date('2026-10-25T00:00:00.000Z'),
       },
     });
   });
 
   it('reports every invalid field', () => {
-    const result = parseDebtInput({ name: '', type: 'LOAN', totalAmount: '-5', remainingInstallments: '1.5', interestRate: '150', dueDate: 'x' });
+    const result = parseDebtInput({ name: '', type: 'CREDIT_CARD', totalAmount: '-5',     remainingInstallments: '1.5', dueDate: 'x' });
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(Object.keys(result.errors).sort()).toEqual(
-        ['dueDate', 'interestRate', 'name', 'remainingInstallments', 'totalAmount', 'type'].sort(),
+            ['dueDate', 'name', 'remainingInstallments', 'totalAmount'].sort(),
       );
     }
   });
 
-  it('accepts an optional interest rate', () => {
-    const result = parseDebtInput({ ...validValues, interestRate: '2.5' });
-    expect(result.success && result.data.interestRate).toBe(2.5);
+  it('rejects an unknown debt type', () => {
+    const result = parseDebtInput({ ...validValues, type: 'LOAN' });
+    expect(!result.success && Object.keys(result.errors)).toEqual(['type']);
+  });
+
+  it('requires installments for installment purchases', () => {
+    const result = parseDebtInput({ ...validValues, type: 'INSTALLMENT_PURCHASE', remainingInstallments: '' });
+    expect(!result.success && result.errors.remainingInstallments).toBeTruthy();
+  });
+
+  it('ignores installments for debts without them and stores a single payment', () => {
+    const result = parseDebtInput({ ...validValues, type: 'DEBT', remainingInstallments: '' });
+    expect(result.success && result.data.remainingInstallments).toBe(1);
   });
 });
 

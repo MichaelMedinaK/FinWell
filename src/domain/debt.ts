@@ -3,16 +3,23 @@ import { addMonths, daysBetween } from './dates';
 export const ALERT_WINDOW_DAYS = 5;
 const URGENT_THRESHOLD_DAYS = 2;
 
-export const DEBT_TYPES = ['DEBT', 'CREDIT_CARD'] as const;
+export const DEBT_TYPES = ['DEBT', 'INSTALLMENT_PURCHASE', 'CREDIT_CARD'] as const;
 export type DebtType = (typeof DEBT_TYPES)[number];
 
 export const DEBT_TYPE_LABELS: Record<DebtType, string> = {
   DEBT: 'Deuda',
+  INSTALLMENT_PURCHASE: 'Compra en cuotas',
   CREDIT_CARD: 'Tarjeta de crédito',
 };
 
+const INSTALLMENT_DEBT_TYPES: readonly DebtType[] = ['INSTALLMENT_PURCHASE', 'CREDIT_CARD'];
+
 export function isDebtType(value: unknown): value is DebtType {
   return typeof value === 'string' && (DEBT_TYPES as readonly string[]).includes(value);
+}
+
+export function usesInstallments(type: string): boolean {
+  return (INSTALLMENT_DEBT_TYPES as readonly string[]).includes(type);
 }
 
 export function getDebtTypeLabel(type: string): string {
@@ -32,7 +39,6 @@ export interface DebtRecord {
   type: string;
   totalAmount: number;
   remainingInstallments: number;
-  interestRate: number | null;
   dueDate: Date;
 }
 

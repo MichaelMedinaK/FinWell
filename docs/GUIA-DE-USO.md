@@ -16,7 +16,7 @@
 - **Inicio de sesión** (`/login`): correo y clave, o el botón **Continuar con Google** (visible solo si está configurado, ver README).
 - La primera vez que entras con Google se te pedirá tu **fecha de nacimiento**.
 - Si tu correo ya está registrado con clave, ingresa con tu clave (no con Google).
-- **Cerrar sesión**: en la barra lateral (PC) o el ícono de salida en la parte superior (celular).
+- **Cerrar sesión**: en la barra lateral (PC) o en el botón **Menú** de la parte superior (celular).
 - Cada cuenta ve solo sus propios movimientos y deudas.
 
 ### Bienvenida (primer ingreso)
@@ -46,14 +46,14 @@ Luego, en el navegador, elige **"Instalar aplicación"** (PC) o **"Agregar a pan
 
 | Dispositivo | Menú |
 |-------------|------|
-| Celular | Barra inferior: Inicio · Movimientos · Deudas · Alertas |
-| PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas y tarjetas · Alertas |
+| Celular | Arriba a la izquierda, el logo (te lleva al inicio) y el título de la página; a la derecha, el botón **Menú** (despliega todas las secciones con ícono, tu cuenta, tema y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
+| PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas · Alertas |
 
-El número rojo sobre **Alertas** incluye pagos, cobros y recordatorios pendientes que requieren atención.
+El número rojo sobre **Alertas** (y sobre el botón **Menú** en el celular) incluye pagos, cobros y recordatorios pendientes que requieren atención.
 
 ### Tema claro / oscuro
 
-Toca el botón de sol / luna / monitor (en la barra lateral en PC, arriba a la derecha en el celular y en las pantallas de acceso) para pasar por **Claro → Oscuro → Sistema**. "Sistema" sigue la configuración de tu dispositivo. La elección queda guardada en ese navegador.
+Toca el botón de sol / luna / monitor (en la barra lateral en PC, dentro del **Menú** en el celular y en las pantallas de acceso) para pasar por **Claro → Oscuro → Sistema**. "Sistema" sigue la configuración de tu dispositivo. La elección queda guardada en ese navegador.
 
 ## 3. Resumen (Inicio)
 
@@ -84,9 +84,11 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
+Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **tabla de tus deudas** (monto, cuotas, fecha de vencimiento y estado), ordenada por fecha límite; en pantallas pequeñas se desplaza horizontalmente. Más abajo están **Debo / Me deben** y **Notas y recordatorios**.
+
 ### Debo / Me deben
 
-En **Deudas**, pulsa **Añadir compromiso** y elige **Debo** o **Me deben**. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
+Pulsa **Ingresar cobro** (viene marcado **Me deben**; también puedes elegir **Debo**). Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
 
 Puedes **Marcar como saldado** cuando pagues o te paguen, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
@@ -100,14 +102,14 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
-| Nombre | Sí | Ej. "Tarjeta Visa" (máx. 80 caracteres) |
-| Tipo | Sí | Deuda o Tarjeta de crédito |
+| Concepto | Sí | Elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres) |
+| Tipo | Sí | Deuda (un solo pago), Compra en cuotas o Tarjeta de crédito |
 | Monto total | Sí | Mayor a 0 |
-| Cuotas restantes | Sí | Número entero, mínimo 1 |
-| Tasa de interés % | No | Entre 0 y 100 |
+| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, mínimo 1. Con el tipo Deuda el campo no aparece |
 | Fecha límite de pago | Sí | Próximo vencimiento |
 
-- La **cuota aproximada** se calcula como *monto total ÷ cuotas restantes*.
+- Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
+- La **cuota aproximada** (solo en compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.
 

@@ -32,10 +32,10 @@ async function seed(): Promise<void> {
 
   await prisma.debt.createMany({
     data: [
-      { userId, name: 'Tarjeta Visa', type: 'CREDIT_CARD', totalAmount: 450000, remainingInstallments: 6, interestRate: 2.1, dueDate: addDays(referenceDay, 2) },
-      { userId, name: 'Crédito de consumo', type: 'DEBT', totalAmount: 2400000, remainingInstallments: 24, interestRate: 1.4, dueDate: addDays(referenceDay, 4) },
-      { userId, name: 'Tarjeta Mastercard', type: 'CREDIT_CARD', totalAmount: 180000, remainingInstallments: 3, interestRate: null, dueDate: addDays(referenceDay, -1) },
-      { userId, name: 'Préstamo familiar', type: 'DEBT', totalAmount: 300000, remainingInstallments: 5, interestRate: null, dueDate: addDays(referenceDay, 18) },
+      { userId, name: 'Tarjeta Visa', type: 'CREDIT_CARD', totalAmount: 450000, remainingInstallments: 6, dueDate: addDays(referenceDay, 2) },
+      { userId, name: 'Crédito de consumo', type: 'INSTALLMENT_PURCHASE', totalAmount: 2400000, remainingInstallments: 24, dueDate: addDays(referenceDay, 4) },
+      { userId, name: 'Tarjeta Mastercard', type: 'CREDIT_CARD', totalAmount: 180000, remainingInstallments: 3, dueDate: addDays(referenceDay, -1) },
+      { userId, name: 'Préstamo familiar', type: 'DEBT', totalAmount: 300000, remainingInstallments: 1, dueDate: addDays(referenceDay, 18) },
     ],
   });
 

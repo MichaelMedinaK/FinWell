@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <>
       <Sidebar alertCount={alertCount} userName={displayName} userEmail={user.email} />
       <div className="md:pl-64">
-        <MobileHeader userName={displayName} />
+        <MobileHeader alertCount={alertCount} userName={displayName} userEmail={user.email} />
         <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
       </div>
       <BottomNav alertCount={alertCount} />

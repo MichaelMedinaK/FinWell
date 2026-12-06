@@ -4,15 +4,46 @@ export interface NavItem {
   href: string;
   label: string;
   shortLabel: string;
+  description: string;
   icon: LucideIcon;
+  iconClassName: string;
   showsAlertCount?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/', label: 'Resumen', shortLabel: 'Inicio', icon: LayoutDashboard },
-  { href: '/movimientos', label: 'Movimientos', shortLabel: 'Movimientos', icon: ArrowLeftRight },
-  { href: '/deudas', label: 'Deudas y tarjetas', shortLabel: 'Deudas', icon: CreditCard },
-  { href: '/alertas', label: 'Alertas', shortLabel: 'Alertas', icon: Bell, showsAlertCount: true },
+  {
+    href: '/',
+    label: 'Resumen',
+    shortLabel: 'Inicio',
+    description: 'Balance, cuentas y salud financiera',
+    icon: LayoutDashboard,
+    iconClassName: 'bg-emerald-100 text-emerald-700',
+  },
+  {
+    href: '/movimientos',
+    label: 'Movimientos',
+    shortLabel: 'Movimientos',
+    description: 'Ingresos, gastos y pagos',
+    icon: ArrowLeftRight,
+    iconClassName: 'bg-sky-100 text-sky-700',
+  },
+  {
+    href: '/deudas',
+    label: 'Deudas',
+    shortLabel: 'Deudas',
+    description: 'Cuotas, tarjetas y notas personales',
+    icon: CreditCard,
+    iconClassName: 'bg-amber-100 text-amber-700',
+  },
+  {
+    href: '/alertas',
+    label: 'Alertas',
+    shortLabel: 'Alertas',
+    description: 'Vencimientos y recordatorios',
+    icon: Bell,
+    iconClassName: 'bg-rose-100 text-rose-700',
+    showsAlertCount: true,
+  },
 ];
 
 export function isActivePath(pathname: string, href: string): boolean {

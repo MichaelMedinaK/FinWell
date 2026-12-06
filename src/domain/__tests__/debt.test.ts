@@ -5,6 +5,7 @@ import {
   estimateInstallmentAmount,
   selectDebtsNeedingAttention,
   sumOutstandingDebt,
+  usesInstallments,
   type DebtRecord,
 } from '../debt';
 
@@ -17,7 +18,6 @@ function buildDebt(id: string, daysFromReference: number): DebtRecord {
     type: 'DEBT',
     totalAmount: 1000,
     remainingInstallments: 4,
-    interestRate: null,
     dueDate: addDays(referenceDay, daysFromReference),
   };
 }
@@ -58,5 +58,13 @@ describe('debt amounts', () => {
 
   it('sums the outstanding debt', () => {
     expect(sumOutstandingDebt([{ totalAmount: 100 }, { totalAmount: 250.5 }])).toBe(350.5);
+  });
+});
+
+describe('usesInstallments', () => {
+  it('applies only to installment purchases and credit cards', () => {
+    expect(usesInstallments('INSTALLMENT_PURCHASE')).toBe(true);
+    expect(usesInstallments('CREDIT_CARD')).toBe(true);
+    expect(usesInstallments('DEBT')).toBe(false);
   });
 });

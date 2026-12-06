@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { createPersonalDebtAction, createPersonalNoteAction } from '@/server/actions/personal-record-actions';
@@ -8,16 +8,34 @@ import { FormField } from '@/components/ui/FormField';
 import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
 
-export function PersonalRecordForm({ kind }: { kind: 'debt' | 'note' }) {
+interface PersonalRecordFormProps {
+  kind: 'debt' | 'note';
+  defaultDirection?: 'PAYABLE' | 'RECEIVABLE';
+  /** Muestra el formulario como tarjeta abierta, sin el desplegable. */
+  embedded?: boolean;
+  onSaved?: () => void;
+}
+
+export function PersonalRecordForm({ kind, defaultDirection = 'PAYABLE', embedded = false, onSaved }: PersonalRecordFormProps) {
   const isDebt = kind === 'debt';
   const [state, formAction, isPending] = useActionState(isDebt ? createPersonalDebtAction : createPersonalNoteAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
   const errors = state.errors ?? {};
   const prefix = `personal-${kind}`;
 
+  useEffect(() => {
+    if (state.status === 'success') onSaved?.();
+  }, [state, onSaved]);
+
+  const Wrapper = embedded ? 'div' : 'details';
+
   return (
-    <details className="border-y border-slate-200 py-3">
-      <summary className="cursor-pointer text-sm font-semibold text-emerald-700">{isDebt ? 'Añadir compromiso' : 'Añadir nota'}</summary>
+    <Wrapper className={embedded ? 'card' : 'border-y border-slate-200 py-3'}>
+      {embedded ? (
+        <h2 className="font-semibold text-slate-900">{isDebt ? 'Nuevo cobro o compromiso' : 'Nueva nota'}</h2>
+      ) : (
+        <summary className="cursor-pointer text-sm font-semibold text-emerald-700">{isDebt ? 'Añadir compromiso' : 'Añadir nota'}</summary>
+      )}
       <form ref={formRef} onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
         {isDebt ? (
           <>
@@ -29,7 +47,7 @@ export function PersonalRecordForm({ kind }: { kind: 'debt' | 'note' }) {
                   { value: 'RECEIVABLE', label: 'Me deben' },
                 ].map(({ value, label }) => (
                   <label key={value} className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 p-3 text-sm has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                    <input type="radio" name="direction" value={value} defaultChecked={value === 'PAYABLE'} className="accent-emerald-600" />
+                    <input type="radio" name="direction" value={value} defaultChecked={value === defaultDirection} className="accent-emerald-600" />
                     {label}
                   </label>
                 ))}
@@ -61,6 +79,6 @@ export function PersonalRecordForm({ kind }: { kind: 'debt' | 'note' }) {
           {isDebt ? 'Guardar compromiso' : 'Guardar nota'}
         </button>
       </form>
-    </details>
+    </Wrapper>
   );
 }
