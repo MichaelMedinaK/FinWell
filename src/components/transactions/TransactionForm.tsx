@@ -2,7 +2,7 @@
 
 import { Loader2, Plus } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
-import { DEBT_PAYMENT_SUBTYPE, TRANSACTION_SUBTYPE_LABELS, TRANSACTION_SUBTYPES, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES, type TransactionType } from '@/domain/transaction';
+import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { formatCurrency } from '@/lib/format';
 import { createTransactionAction } from '@/server/actions/transaction-actions';
@@ -26,13 +26,17 @@ interface TransactionFormProps {
   defaultDate: string;
   accounts: readonly AccountOption[];
   debts: readonly DebtOption[];
+  subtypes: readonly TransactionSubtypeOption[];
+  onSaved?: () => void;
+  onAccountsLinkClick?: () => void;
 }
 
-export function TransactionForm({ defaultDate, accounts, debts }: TransactionFormProps) {
+export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSaved, onAccountsLinkClick }: TransactionFormProps) {
   const [state, formAction, isPending] = useActionState(createTransactionAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
   const [type, setType] = useState<TransactionType>('EXPENSE');
-  const [subtype, setSubtype] = useState<string>(TRANSACTION_SUBTYPES.EXPENSE[0]);
+  const firstSubtypeOf = (target: TransactionType) => subtypes.find((option) => option.type === target)?.code ?? '';
+  const [subtype, setSubtype] = useState<string>(() => firstSubtypeOf('EXPENSE'));
   const [debtId, setDebtId] = useState('');
   const [formVersion, setFormVersion] = useState(0);
   const errors = state.errors ?? {};
@@ -41,22 +45,26 @@ export function TransactionForm({ defaultDate, accounts, debts }: TransactionFor
   useEffect(() => {
     if (state.status !== 'success') return;
     setType('EXPENSE');
-    setSubtype(TRANSACTION_SUBTYPES.EXPENSE[0]);
+    setSubtype(firstSubtypeOf('EXPENSE'));
     setDebtId('');
     setFormVersion((version) => version + 1);
-  }, [state]);
+    onSaved?.();
+  }, [state, onSaved]);
 
   const isDebtPayment = type === 'EXPENSE' && subtype === DEBT_PAYMENT_SUBTYPE;
   const selectedDebt = debts.find((debt) => debt.id === debtId);
+  const typeOptions = subtypes.filter((option) => option.type === type);
+  // Opciones como "Sueldo" no necesitan descripción: se oculta el campo y se guarda el nombre de la opción.
+  const needsDescription = !isDebtPayment && (findSubtypeOption(subtypes, type, subtype)?.requiresDescription ?? true);
 
   function changeType(nextType: TransactionType) {
     setType(nextType);
-    setSubtype(TRANSACTION_SUBTYPES[nextType][0]);
+    setSubtype(firstSubtypeOf(nextType));
     setDebtId('');
   }
 
   return (
-    <form key={formVersion} ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
+    <form id="registrar-movimiento" data-tour="register" key={formVersion} ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
       <h2 className="font-semibold text-slate-900">Registrar movimiento</h2>
 
       <fieldset>
@@ -76,9 +84,9 @@ export function TransactionForm({ defaultDate, accounts, debts }: TransactionFor
 
       <FormField label={type === 'EXPENSE' ? '¿Qué tipo de gasto es?' : '¿Qué tipo de ingreso es?'} htmlFor="subtype" error={errors.subtype}>
         <select id="subtype" name="subtype" className="form-input" value={subtype} onChange={(event) => setSubtype(event.target.value)}>
-          {TRANSACTION_SUBTYPES[type].map((option) => (
-            <option key={option} value={option}>
-              {TRANSACTION_SUBTYPE_LABELS[type][option]}
+          {typeOptions.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -111,7 +119,15 @@ export function TransactionForm({ defaultDate, accounts, debts }: TransactionFor
         </FormField>
       </div>
 
-      <FormField label={type === 'EXPENSE' ? '¿Desde qué cuenta?' : '¿A qué cuenta entra?'} htmlFor="accountId" error={errors.accountId} hint={accounts.length === 0 ? 'Opcional. Crea tus cuentas en el panel “Mis cuentas”.' : 'Opcional'}>
+      <FormField label={type === 'EXPENSE' ? '¿Desde qué cuenta?' : '¿A qué cuenta entra?'} htmlFor="accountId" error={errors.accountId} hint={
+          <>
+            {accounts.length === 0 ? 'Opcional. Aún no tienes cuentas. ' : 'Opcional. '}
+            <a href="#mis-cuentas" onClick={onAccountsLinkClick} className="font-medium text-emerald-700 underline">
+              Crear cuenta nueva
+            </a>
+          </>
+        }
+      >
         <select id="accountId" name="accountId" className="form-input" defaultValue="">
           <option value="">Sin cuenta</option>
           {accounts.map((account) => (
@@ -122,9 +138,11 @@ export function TransactionForm({ defaultDate, accounts, debts }: TransactionFor
         </select>
       </FormField>
 
-      <FormField label={isDebtPayment ? 'Nota' : 'Descripción'} htmlFor="description" error={errors.description} hint={isDebtPayment ? 'Opcional' : undefined}>
-        <input id="description" name="description" type="text" maxLength={120} placeholder={isDebtPayment ? 'Ej: Cuota de mayo' : 'Ej: Supermercado'} className="form-input" aria-invalid={Boolean(errors.description)} />
-      </FormField>
+      {(needsDescription || isDebtPayment) && (
+        <FormField label={isDebtPayment ? 'Nota' : 'Descripción'} htmlFor="description" error={errors.description} hint={isDebtPayment ? 'Opcional' : undefined}>
+          <input id="description" name="description" type="text" maxLength={120} placeholder={isDebtPayment ? 'Ej: Cuota de mayo' : 'Ej: Supermercado'} className="form-input" aria-invalid={Boolean(errors.description)} />
+        </FormField>
+      )}
 
       <FormField label="Categoría" htmlFor="category" error={errors.category} hint="Opcional">
         <input id="category" name="category" type="text" maxLength={40} placeholder="Ej: Alimentación" className="form-input" />

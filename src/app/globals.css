@@ -10,7 +10,7 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm md:p-5;
+    @apply rounded-2xl border border-slate-200 bg-surface p-3 shadow-sm md:p-4;
   }
 
   .form-label {

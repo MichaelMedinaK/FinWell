@@ -23,6 +23,8 @@ model User {
   emailVerified DateTime?
   image         String?
   passwordHash  String?
+  // USER | ADMIN; los administradores acceden al panel /admin (ver src/domain/user-role.ts).
+  role          String        @default("USER")
   birthDate     DateTime?
   // Total mensual (fijo + variable) calculado a partir de las fuentes de ingreso; base para medir la carga de deudas.
   monthlyIncome Float?
@@ -54,6 +56,24 @@ model DebtConcept {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, name])
+}
+
+// Opciones del selector "¿Qué tipo de ingreso/gasto es?"; las administra un ADMIN desde /admin.
+// Transaction.subtype guarda el code, por eso un code nunca cambia una vez creado.
+model TransactionSubtype {
+  id                  String   @id @default(cuid())
+  type                String // INCOME | EXPENSE
+  code                String
+  label               String
+  // Si es false, el formulario de movimientos oculta el campo Descripción.
+  requiresDescription Boolean  @default(true)
+  active              Boolean  @default(true)
+  // Las opciones de sistema (ej: DEBT_PAYMENT) tienen lógica propia: no se pueden desactivar ni eliminar.
+  isSystem            Boolean  @default(false)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+
+  @@unique([type, code])
 }
 
 model PersonalDebt {
@@ -179,7 +199,7 @@ model Transaction {
   amount      Float
   description String
   category    String?
-  subtype     String? // DAILY | DEBT_PAYMENT | FIXED | OTHER (salida); FIXED | VARIABLE | OTHER (entrada)
+  subtype     String? // code de TransactionSubtype; por defecto DAILY | DEBT_PAYMENT | FIXED | OTHER (salida); FIXED | VARIABLE | OTHER (entrada)
   accountId   String?
   debtId      String?
   date        DateTime

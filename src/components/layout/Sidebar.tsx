@@ -7,16 +7,18 @@ import { LogoutButton } from '@/components/auth/LogoutButton';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { AlertCountBadge } from './AlertCountBadge';
 import { BrandLogo } from './BrandLogo';
-import { isActivePath, NAV_ITEMS } from './nav-items';
+import { ADMIN_NAV_ITEM, isActivePath, NAV_ITEMS } from './nav-items';
 
 interface SidebarProps {
   alertCount: number;
   userName: string;
   userEmail: string;
+  isAdmin: boolean;
 }
 
-export function Sidebar({ alertCount, userName, userEmail }: SidebarProps) {
+export function Sidebar({ alertCount, userName, userEmail, isAdmin }: SidebarProps) {
   const pathname = usePathname();
+  const items = isAdmin ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-surface md:flex">
@@ -26,7 +28,7 @@ export function Sidebar({ alertCount, userName, userEmail }: SidebarProps) {
 
       <p className="px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Bienestar financiero</p>
       <nav className="mt-2 flex flex-1 flex-col gap-1 px-3" aria-label="Navegación principal">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const isActive = isActivePath(pathname, item.href);
           const Icon = item.icon;
           return (

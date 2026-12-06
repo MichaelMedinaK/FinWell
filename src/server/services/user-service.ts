@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import type { UserRole } from '@/domain/user-role';
 
 export interface NewPasswordUser {
   email: string;
@@ -22,8 +23,20 @@ export function findUserById(id: string) {
       birthDate: true,
       monthlyIncome: true,
       onboardedAt: true,
+      role: true,
     },
   });
+}
+
+export function listUsersForAdmin() {
+  return prisma.user.findMany({
+    select: { id: true, name: true, email: true, role: true, createdAt: true },
+    orderBy: { createdAt: 'asc' },
+  });
+}
+
+export function updateUserRole(userId: string, role: UserRole) {
+  return prisma.user.update({ where: { id: userId }, data: { role } });
 }
 
 export function createPasswordUser(newUser: NewPasswordUser) {

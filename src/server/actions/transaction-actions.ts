@@ -8,10 +8,12 @@ import { requireUserId } from '@/server/auth/session';
 import { isPersistenceError, PERSISTENCE_ERROR_MESSAGE } from '@/server/persistence-errors';
 import { createMoneyAccount, deleteMoneyAccount, updateAccountBalance } from '@/server/services/money-account-service';
 import { createTransaction, deleteTransaction, InvalidReferenceError } from '@/server/services/transaction-service';
+import { listTransactionSubtypes } from '@/server/services/transaction-subtype-service';
 
 export async function createTransactionAction(_previousState: FormState, formData: FormData): Promise<FormState> {
   const userId = await requireUserId();
-  const result = parseTransactionInput(Object.fromEntries(formData));
+  const subtypes = await listTransactionSubtypes();
+  const result = parseTransactionInput(Object.fromEntries(formData), subtypes);
   if (!result.success) {
     return { status: 'error', message: 'Revisa los campos marcados.', errors: result.errors };
   }

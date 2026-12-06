@@ -17,7 +17,8 @@ npm run typecheck    # tsc --noEmit
 npm test             # vitest run
 npm run build        # prisma generate + next build
 npm run db:migrate -- --name <cambio>   # tras editar prisma/schema.prisma
-npm run db:seed      # datos de ejemplo (borra los existentes)
+npm run db:seed      # datos de ejemplo (borra los existentes); el usuario demo es ADMIN
+npm run db:make-admin -- <correo>   # promueve a un usuario existente a administrador
 ```
 
 Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca rutas/UI, `npm run build`.
@@ -47,6 +48,12 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca
 - Recuperación de clave: token aleatorio de un solo uso, solo se guarda su hash (`PasswordResetToken`, 60 min); `forgot` responde igual exista o no el correo. `signInWithPassword` distingue `CredentialsSignin` (clave incorrecta) de otros `AuthError` (falla del servicio).
 - El service worker no cachea páginas HTML para no dejar datos privados en el dispositivo.
 
+## Administración y tipos de movimiento (`/admin`)
+
+- `User.role` (`USER | ADMIN`, [user-role.ts](src/domain/user-role.ts)). `/admin` usa `requireAdmin()`; las Server Actions de [admin-actions.ts](src/server/actions/admin-actions.ts) usan `requireAdminId()`. El rol se lee de la base, no del JWT. Un admin no puede cambiar su propio rol.
+- Las opciones de "¿Qué tipo de ingreso/gasto es?" viven en la tabla `TransactionSubtype` (no en código): `Transaction.subtype` guarda su `code`, que **no cambia** al renombrar. `requiresDescription = false` oculta el campo Descripción y guarda el nombre de la opción (ej. *Sueldo*). `DEBT_PAYMENT` es `isSystem` (no se desactiva ni elimina). Cada tipo conserva al menos una opción activa; no se elimina una opción usada por movimientos (se desactiva). Los valores iniciales están en la migración y en `DEFAULT_TRANSACTION_SUBTYPES` ([transaction.ts](src/domain/transaction.ts)); mantenerlos iguales.
+- `parseTransactionInput(values, subtypes)` valida contra las opciones **activas** recibidas.
+
 ## Deudas, cobros y notas (`/deudas`)
 
 - Tipos de deuda en `DEBT_TYPES` ([debt.ts](src/domain/debt.ts)): `DEBT` (un solo pago), `INSTALLMENT_PURCHASE` (compra en cuotas) y `CREDIT_CARD`. `usesInstallments(type)` decide si aplican las cuotas: el formulario solo muestra "Cuotas restantes" para los dos últimos y la validación guarda `remainingInstallments = 1` en `DEBT`.
@@ -59,7 +66,7 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca
 ## Navegación y marca
 
 - [BrandLogo.tsx](src/components/layout/BrandLogo.tsx) es siempre un enlace a `/` (sidebar, encabezado móvil, acceso y bienvenida); usarlo en cualquier vista nueva en lugar de duplicar el logo.
-- Encabezado móvil ([MobileHeader.tsx](src/components/layout/MobileHeader.tsx)): solo el ícono del logo + título de la página (sale de `NAV_ITEMS`) y el botón **Menú**; cerrar sesión y tema viven dentro del menú. Las etiquetas de navegación están en [nav-items.ts](src/components/layout/nav-items.ts) (la de Deudas es "Deudas").
+- Encabezado móvil ([MobileHeader.tsx](src/components/layout/MobileHeader.tsx)): solo el ícono del logo + título de la página (sale de `NAV_ITEMS`) y el botón **Menú**; dentro del menú solo van tema, perfil y cerrar sesión (la navegación ya está en la barra inferior, no repetirla; única excepción: el enlace **Administración**, solo para admins, también en la barra lateral vía `ADMIN_NAV_ITEM`). Las etiquetas de navegación están en [nav-items.ts](src/components/layout/nav-items.ts) (la de Deudas es "Deudas").
 
 ## Convenciones clave
 

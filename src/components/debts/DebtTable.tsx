@@ -8,7 +8,7 @@ import { DebtPaidButton } from './DebtPaidButton';
 import { accentFor, DebtIdentity, DebtStatus, describeInstallmentAmount, describeInstallments } from './debt-presentation';
 import { EditDebtButton } from './EditDebtButton';
 
-const HEADER_CELL = 'px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500';
+const HEADER_CELL = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500';
 
 interface DebtTableProps {
   debts: readonly DebtWithDueInfo[];
@@ -49,17 +49,17 @@ function DebtDesktopTable({ debts, customConcepts }: DebtTableProps) {
           <tbody className="divide-y divide-slate-100">
             {debts.map((debt) => (
               <tr key={debt.id} className={cn('transition-colors hover:bg-slate-50', debt.paidAt && 'opacity-70')}>
-                <td className={cn('border-l-4 px-4 py-3', accentFor(debt))}>
+                <td className={cn('border-l-4 px-3 py-2.5', accentFor(debt))}>
                   <DebtIdentity debt={debt} />
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-slate-900">{formatCurrency(debt.totalAmount)}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">{describeInstallments(debt)}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">{describeInstallmentAmount(debt)}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-700">{formatDate(debt.dueDate)}</td>
-                <td className="px-4 py-3">
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">{formatCurrency(debt.totalAmount)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-700">{describeInstallments(debt)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-700">{describeInstallmentAmount(debt)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">{formatDate(debt.dueDate)}</td>
+                <td className="px-3 py-2.5">
                   <DebtStatus debt={debt} />
                 </td>
-                <td className="px-2 py-3">
+                <td className="px-2 py-2.5">
                   <div className="flex items-center justify-end gap-1">
                     <DebtPaidButton debtId={debt.id} isPaid={Boolean(debt.paidAt)} />
                     <EditDebtButton debt={debt} customConcepts={customConcepts} />

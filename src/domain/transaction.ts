@@ -12,29 +12,38 @@ export function isTransactionType(value: unknown): value is TransactionType {
   return typeof value === 'string' && (TRANSACTION_TYPES as readonly string[]).includes(value);
 }
 
-export const TRANSACTION_SUBTYPES = {
-  EXPENSE: ['DAILY', 'DEBT_PAYMENT', 'FIXED', 'OTHER'],
-  INCOME: ['FIXED', 'VARIABLE', 'OTHER'],
-} as const satisfies Record<TransactionType, readonly string[]>;
-
-export const TRANSACTION_SUBTYPE_LABELS: Record<TransactionType, Record<string, string>> = {
-  EXPENSE: {
-    DAILY: 'Gasto diario',
-    DEBT_PAYMENT: 'Pago de deuda agendada',
-    FIXED: 'Gasto fijo (luz, agua, arriendo…)',
-    OTHER: 'Otro gasto',
-  },
-  INCOME: {
-    FIXED: 'Ingreso fijo (sueldo)',
-    VARIABLE: 'Ingreso informal / variable',
-    OTHER: 'Otro ingreso',
-  },
-};
-
 export const DEBT_PAYMENT_SUBTYPE = 'DEBT_PAYMENT';
 
-export function isSubtypeOf(type: TransactionType, subtype: string): boolean {
-  return (TRANSACTION_SUBTYPES[type] as readonly string[]).includes(subtype);
+// Las opciones viven en la base (TransactionSubtype) y las administra un ADMIN; estas son las iniciales de la migración.
+export interface TransactionSubtypeOption {
+  type: TransactionType;
+  code: string;
+  label: string;
+  requiresDescription: boolean;
+}
+
+export const DEFAULT_TRANSACTION_SUBTYPES: readonly TransactionSubtypeOption[] = [
+  { type: 'EXPENSE', code: 'DAILY', label: 'Gasto diario', requiresDescription: true },
+  { type: 'EXPENSE', code: DEBT_PAYMENT_SUBTYPE, label: 'Pago de deuda agendada', requiresDescription: false },
+  { type: 'EXPENSE', code: 'FIXED', label: 'Gasto fijo (luz, agua, arriendo…)', requiresDescription: true },
+  { type: 'EXPENSE', code: 'OTHER', label: 'Otro gasto', requiresDescription: true },
+  { type: 'INCOME', code: 'FIXED', label: 'Sueldo', requiresDescription: false },
+  { type: 'INCOME', code: 'VARIABLE', label: 'Ingreso informal', requiresDescription: true },
+  { type: 'INCOME', code: 'OTHER', label: 'Otro ingreso', requiresDescription: true },
+];
+
+export function findSubtypeOption<T extends TransactionSubtypeOption>(options: readonly T[], type: string, code: string): T | undefined {
+  return options.find((option) => option.type === type && option.code === code);
+}
+
+// El code se guarda en cada movimiento, por eso se deriva una sola vez del nombre y no cambia al renombrar la opción.
+export function buildSubtypeCode(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
 }
 
 export interface TransactionRecord {

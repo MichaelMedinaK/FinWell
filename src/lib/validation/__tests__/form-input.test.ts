@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_TRANSACTION_SUBTYPES } from '@/domain/transaction';
 import { parseDebtInput } from '../debt-input';
-import { parseTransactionInput } from '../transaction-input';
+import { parseTransactionInput as parseWithSubtypes } from '../transaction-input';
+
+const parseTransactionInput = (values: Record<string, unknown>) => parseWithSubtypes(values, DEFAULT_TRANSACTION_SUBTYPES);
 
 describe('parseDebtInput', () => {
   const validValues = {

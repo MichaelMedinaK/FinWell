@@ -14,11 +14,12 @@ async function seed(): Promise<void> {
 
   const demoUser = await prisma.user.upsert({
     where: { email: DEMO_EMAIL },
-    update: { monthlyIncome: DEMO_MONTHLY_INCOME, onboardedAt: new Date() },
+    update: { monthlyIncome: DEMO_MONTHLY_INCOME, onboardedAt: new Date(), role: 'ADMIN' },
     create: {
       email: DEMO_EMAIL,
       name: 'Usuario Demo',
       passwordHash: await hashPassword(DEMO_PASSWORD),
+      role: 'ADMIN',
       birthDate: new Date(Date.UTC(1992, 4, 14)),
       monthlyIncome: DEMO_MONTHLY_INCOME,
       onboardedAt: new Date(),

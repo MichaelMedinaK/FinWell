@@ -1,7 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight, Receipt } from 'lucide-react';
 import type { Transaction } from '@prisma/client';
 import { cn } from '@/lib/cn';
-import { TRANSACTION_SUBTYPE_LABELS, type TransactionType } from '@/domain/transaction';
+import { findSubtypeOption, type TransactionSubtypeOption } from '@/domain/transaction';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { deleteTransactionAction } from '@/server/actions/transaction-actions';
 import { DeleteButton } from '@/components/ui/DeleteButton';
@@ -9,12 +9,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 
 type TransactionRow = Transaction & { account?: { name: string; currency: string } | null };
 
-function describeTransaction(transaction: TransactionRow): string {
-  const subtypeLabel = transaction.subtype ? TRANSACTION_SUBTYPE_LABELS[transaction.type as TransactionType]?.[transaction.subtype] : undefined;
+function describeTransaction(transaction: TransactionRow, subtypes: readonly TransactionSubtypeOption[]): string {
+  const subtypeLabel = transaction.subtype ? findSubtypeOption(subtypes, transaction.type, transaction.subtype)?.label : undefined;
   return [subtypeLabel, transaction.account?.name, transaction.category, formatDate(transaction.date)].filter(Boolean).join(' · ');
 }
 
-export function TransactionList({ transactions }: { transactions: readonly TransactionRow[] }) {
+export function TransactionList({ transactions, subtypes }: { transactions: readonly TransactionRow[]; subtypes: readonly TransactionSubtypeOption[] }) {
   if (transactions.length === 0) {
     return <EmptyState icon={Receipt} title="Aún no hay movimientos" description="Registra tus entradas y salidas para ver tu resumen financiero." />;
   }
@@ -31,7 +31,7 @@ export function TransactionList({ transactions }: { transactions: readonly Trans
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-slate-900">{transaction.description}</p>
-              <p className="truncate text-xs text-slate-500">{describeTransaction(transaction)}</p>
+              <p className="truncate text-xs text-slate-500">{describeTransaction(transaction, subtypes)}</p>
             </div>
             <p className={cn('whitespace-nowrap text-sm font-semibold', isIncome ? 'text-emerald-700' : 'text-rose-700')}>
               {isIncome ? '+' : '−'}

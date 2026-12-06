@@ -18,7 +18,7 @@ export interface AccountSummary {
 
 export function AccountsPanel({ accounts }: { accounts: readonly AccountSummary[] }) {
   return (
-    <section className="card space-y-4" aria-labelledby="accounts-title">
+    <section id="mis-cuentas" data-tour="accounts" className="card space-y-4 scroll-mt-20" aria-labelledby="accounts-title">
       <div className="flex items-center gap-2">
         <Wallet className="h-5 w-5 text-emerald-600" aria-hidden />
         <h2 id="accounts-title" className="font-semibold text-slate-900">

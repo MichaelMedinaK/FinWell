@@ -1,32 +1,44 @@
 import type { Metadata } from 'next';
 import { toDateKey, today } from '@/domain/dates';
-import { TransactionForm } from '@/components/transactions/TransactionForm';
+import { AccountsPanel } from '@/components/accounts/AccountsPanel';
+import { RegisterTransactionButton } from '@/components/transactions/RegisterTransactionButton';
 import { TransactionList } from '@/components/transactions/TransactionList';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { requireCompleteUser } from '@/server/auth/session';
 import { listDebtPaymentOptions } from '@/server/services/debt-service';
 import { listAccountsWithBalance } from '@/server/services/money-account-service';
 import { listRecentTransactions } from '@/server/services/transaction-service';
+import { listTransactionSubtypes } from '@/server/services/transaction-subtype-service';
 
 export const metadata: Metadata = { title: 'Movimientos' };
 
 export default async function TransactionsPage() {
   const user = await requireCompleteUser();
-  const [transactions, accounts, debts] = await Promise.all([
+  const [transactions, accounts, debts, subtypes] = await Promise.all([
     listRecentTransactions(user.id),
     listAccountsWithBalance(user.id),
     listDebtPaymentOptions(user.id),
+    // Se incluyen las inactivas para poder mostrar el nombre de movimientos antiguos.
+    listTransactionSubtypes(true),
   ]);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Movimientos" description="Registra tus entradas y salidas de dinero." />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,360px)_1fr]">
-        <TransactionForm defaultDate={toDateKey(today())} accounts={accounts} debts={debts} />
-        <section className="space-y-3">
+      <div className="space-y-3">
+        <div>
+          <h1 className="sr-only text-2xl font-bold tracking-tight text-slate-900 md:not-sr-only md:text-3xl">Movimientos</h1>
+          <p className="text-sm text-slate-500 md:mt-1">Registra tus entradas y salidas de dinero.</p>
+        </div>
+        <RegisterTransactionButton defaultDate={toDateKey(today())} accounts={accounts} debts={debts} subtypes={subtypes.filter((subtype) => subtype.active)} />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+        <section className="min-w-0 space-y-3">
           <h2 className="font-semibold text-slate-900">Últimos movimientos</h2>
-          <TransactionList transactions={transactions} />
+          <TransactionList transactions={transactions} subtypes={subtypes} />
         </section>
+        <div className="min-w-0">
+          <AccountsPanel accounts={accounts} />
+        </div>
       </div>
     </div>
   );

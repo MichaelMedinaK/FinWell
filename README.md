@@ -32,7 +32,8 @@ npm run dev          # aplica migraciones pendientes y levanta http://localhost:
 Opcional:
 
 ```bash
-npm run db:seed      # crea el usuario demo@finwell.local / demo12345 con datos de ejemplo
+npm run db:seed      # crea el usuario demo@finwell.local / demo12345 (administrador) con datos de ejemplo
+npm run db:make-admin -- correo@ejemplo.com   # da rol de administrador a un usuario existente
 npm run db:studio    # explorador visual de la base de datos
 npm test             # tests unitarios
 npm run typecheck    # verificación de tipos
@@ -87,7 +88,8 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 - **Tema claro / oscuro / sistema**: botón en la barra lateral, el encabezado móvil y las pantallas de acceso; la preferencia se guarda en el navegador (`next-themes`).
 - **Bienvenida (`/bienvenida`)**: asistente de 4 pasos tras el registro para cargar ingreso mensual promedio y deudas conocidas (se puede omitir).
 - **Dashboard**: balance actual, entradas/salidas del día y del mes, gráficos de 7 días y 6 meses, y "Carga de deudas" (cuotas / ingreso) si el usuario indicó su ingreso.
-- **Movimientos**: registro y eliminación de entradas y salidas.
+- **Movimientos**: registro y eliminación de entradas y salidas, con tipos configurables.
+- **Administración** (`/admin`, solo rol ADMIN): tipos de ingreso/gasto y roles de usuario.
 - **Deudas**: botones **Ingresar deuda** / **Ingresar cobro**, tabla ordenada por fecha límite, tipos Deuda / Compra en cuotas / Tarjeta de crédito (las cuotas solo aplican a los dos últimos), conceptos precargados y propios, y marcar como pagada.
 - **Cobros y notas**: dinero que te deben y recordatorios privados, con avisos en Alertas.
 - **Alertas**: deudas que vencen en los próximos 5 días (y las ya vencidas), con contador en la navegación.

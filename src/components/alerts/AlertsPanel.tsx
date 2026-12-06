@@ -16,7 +16,7 @@ export function AlertsPanel({ alerts, showViewAllLink = false }: AlertsPanelProp
   const HeaderIcon = hasAlerts ? BellRing : Bell;
 
   return (
-    <section className="card" aria-labelledby="alerts-title">
+    <section data-tour="alerts" className="card" aria-labelledby="alerts-title">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg', hasAlerts ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500')}>
@@ -43,7 +43,7 @@ export function AlertsPanel({ alerts, showViewAllLink = false }: AlertsPanelProp
               <div className="min-w-0">
                 <p className="truncate font-medium text-slate-900">{debt.name}</p>
                 <p className="text-xs text-slate-500">
-                  {getDebtTypeLabel(debt.type)} · Cuota aprox. {formatCurrency(estimateInstallmentAmount(debt))} · {formatDate(debt.dueDate)}
+                  {getDebtTypeLabel(debt.type)} · {formatCurrency(estimateInstallmentAmount(debt))} · {formatDate(debt.dueDate)}
                 </p>
               </div>
               <DueStatusBadge daysUntilDue={debt.daysUntilDue} status={debt.status} />

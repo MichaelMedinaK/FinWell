@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Bell, CreditCard, LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Bell, CreditCard, LayoutDashboard, ShieldCheck, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -45,6 +45,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     showsAlertCount: true,
   },
 ];
+
+export const ADMIN_NAV_ITEM: NavItem = {
+  href: '/admin',
+  label: 'Administración',
+  shortLabel: 'Admin',
+  description: 'Opciones de la app y usuarios',
+  icon: ShieldCheck,
+  iconClassName: 'bg-slate-100 text-slate-700',
+};
 
 export function isActivePath(pathname: string, href: string): boolean {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_TRANSACTION_SUBTYPES } from '@/domain/transaction';
 import { parseAccountBalanceInput, parseMoneyAccountInput } from '../money-account-input';
-import { parseTransactionInput } from '../transaction-input';
+import { parseTransactionInput as parseWithSubtypes } from '../transaction-input';
+
+const parseTransactionInput = (values: Record<string, unknown>) => parseWithSubtypes(values, DEFAULT_TRANSACTION_SUBTYPES);
 
 const validExpense = { type: 'EXPENSE', subtype: 'DAILY', amount: '1500', description: 'Café', date: '2026-03-10' };
 
@@ -13,6 +16,16 @@ describe('parseTransactionInput', () => {
   it('rechaza un subtipo que no corresponde al tipo', () => {
     const result = parseTransactionInput({ ...validExpense, type: 'INCOME', subtype: 'DAILY' });
     expect(result.success).toBe(false);
+  });
+
+  it('rechaza un subtipo que el administrador desactivó', () => {
+    const withoutDaily = DEFAULT_TRANSACTION_SUBTYPES.filter((option) => option.code !== 'DAILY');
+    expect(parseWithSubtypes(validExpense, withoutDaily).success).toBe(false);
+  });
+
+  it('no pide descripción en el sueldo y usa el nombre de la opción', () => {
+    const result = parseTransactionInput({ type: 'INCOME', subtype: 'FIXED', amount: '900000', description: '', date: '2026-03-10' });
+    expect(result.success && result.data.description).toBe('Sueldo');
   });
 
   it('exige la deuda en un pago de deuda y permite descripción vacía', () => {

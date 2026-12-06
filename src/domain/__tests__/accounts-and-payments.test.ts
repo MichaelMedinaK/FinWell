@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE_REMINDER_DAYS, buildBalanceReminder, computeAccountBalance, daysSinceBalanceUpdate, initialBalanceFor, isAccountKind, isCurrencyCode } from '../account';
 import { addMonths, parseDateOnly } from '../dates';
 import { applyInstallmentPayment } from '../debt';
-import { isSubtypeOf } from '../transaction';
+import { buildSubtypeCode, DEFAULT_TRANSACTION_SUBTYPES, findSubtypeOption } from '../transaction';
 
 const date = (value: string) => parseDateOnly(value)!;
 // Marca de tiempo al mediodía local: evita que el huso horario desplace el día al normalizar.
@@ -88,11 +88,22 @@ describe('buildBalanceReminder', () => {
   });
 });
 
-describe('isSubtypeOf', () => {
-  it('acepta subtipos de su tipo y rechaza los ajenos', () => {
-    expect(isSubtypeOf('EXPENSE', 'DEBT_PAYMENT')).toBe(true);
-    expect(isSubtypeOf('INCOME', 'DEBT_PAYMENT')).toBe(false);
-    expect(isSubtypeOf('INCOME', 'VARIABLE')).toBe(true);
+describe('findSubtypeOption', () => {
+  it('encuentra opciones de su tipo y rechaza las ajenas', () => {
+    expect(findSubtypeOption(DEFAULT_TRANSACTION_SUBTYPES, 'EXPENSE', 'DEBT_PAYMENT')).toBeDefined();
+    expect(findSubtypeOption(DEFAULT_TRANSACTION_SUBTYPES, 'INCOME', 'DEBT_PAYMENT')).toBeUndefined();
+    expect(findSubtypeOption(DEFAULT_TRANSACTION_SUBTYPES, 'INCOME', 'VARIABLE')?.label).toBe('Ingreso informal');
+  });
+
+  it('el sueldo no pide descripción', () => {
+    expect(findSubtypeOption(DEFAULT_TRANSACTION_SUBTYPES, 'INCOME', 'FIXED')).toMatchObject({ label: 'Sueldo', requiresDescription: false });
+  });
+});
+
+describe('buildSubtypeCode', () => {
+  it('normaliza tildes, espacios y símbolos', () => {
+    expect(buildSubtypeCode('  Comisión de ventas! ')).toBe('COMISION_DE_VENTAS');
+    expect(buildSubtypeCode('???')).toBe('');
   });
 });
 

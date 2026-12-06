@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from '@/auth';
+import { isAdminRole } from '@/domain/user-role';
 import { findUserById } from '@/server/services/user-service';
 
 export const LOGIN_PATH = '/login';
@@ -45,4 +46,18 @@ export async function requireUserId(): Promise<string> {
   const userId = await getSessionUserId();
   if (!userId) redirect(LOGIN_PATH);
   return userId;
+}
+
+// El rol se lee de la base (no del JWT) para que quitar el permiso surta efecto de inmediato.
+export async function requireAdmin() {
+  const user = await requireCompleteUser();
+  if (!isAdminRole(user.role)) redirect('/');
+  return user;
+}
+
+export async function requireAdminId(): Promise<string> {
+  const user = await getCurrentUser();
+  if (!user) redirect(LOGIN_PATH);
+  if (!isAdminRole(user.role)) redirect('/');
+  return user.id;
 }
