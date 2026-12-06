@@ -43,7 +43,7 @@ export function DebtActions({ customConcepts }: { customConcepts: readonly strin
           {openPanel === 'debt' ? (
             <DebtForm customConcepts={customConcepts} onSaved={closePanel} />
           ) : (
-            <PersonalRecordForm kind="debt" defaultDirection="RECEIVABLE" embedded onSaved={closePanel} />
+            <PersonalRecordForm kind="debt" embedded onSaved={closePanel} />
           )}
         </div>
       )}

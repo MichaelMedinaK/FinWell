@@ -1,23 +1,34 @@
 'use client';
 
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, Save } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
-import { DEBT_TYPE_LABELS, DEBT_TYPES, usesInstallments, type DebtType } from '@/domain/debt';
+import { toDateKey } from '@/domain/dates';
+import { DEBT_TYPE_LABELS, DEBT_TYPES, isDebtType, isRecurringDebt, usesInstallments, type DebtRecord, type DebtType } from '@/domain/debt';
 import { FIXED_DEBT_CONCEPTS, isNewCustomConcept, normalizeConceptName } from '@/domain/debt-concept';
 import { cn } from '@/lib/cn';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
-import { createDebtAction } from '@/server/actions/debt-actions';
+import { createDebtAction, updateDebtAction } from '@/server/actions/debt-actions';
 import { FormField } from '@/components/ui/FormField';
 import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
 
-export function DebtForm({ customConcepts, onSaved }: { customConcepts: readonly string[]; onSaved?: () => void }) {
-  const [state, formAction, isPending] = useActionState(createDebtAction, INITIAL_FORM_STATE);
+export type EditableDebt = Pick<DebtRecord, 'id' | 'name' | 'type' | 'totalAmount' | 'remainingInstallments' | 'dueDate'>;
+
+interface DebtFormProps {
+  customConcepts: readonly string[];
+  debt?: EditableDebt;
+  onSaved?: () => void;
+}
+
+export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
+  const isEditing = debt !== undefined;
+  const [state, formAction, isPending] = useActionState(debt ? updateDebtAction.bind(null, debt.id) : createDebtAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(debt?.name ?? '');
   const errors = state.errors ?? {};
-  const [type, setType] = useState<DebtType>('DEBT');
+  const [type, setType] = useState<DebtType>(debt && isDebtType(debt.type) ? debt.type : 'DEBT');
   const hasInstallments = usesInstallments(type);
+  const isRecurring = isRecurringDebt(type);
 
   useEffect(() => {
     if (state.status === 'success') onSaved?.();
@@ -30,7 +41,7 @@ export function DebtForm({ customConcepts, onSaved }: { customConcepts: readonly
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
-      <h2 className="font-semibold text-slate-900">Nueva deuda o tarjeta</h2>
+      <h2 className="font-semibold text-slate-900">{isEditing ? 'Editar deuda' : 'Nueva deuda o tarjeta'}</h2>
 
       <FormField label="Concepto" htmlFor="name" error={errors.name} hint="Elige uno o escribe uno nuevo; los nuevos solo los ves tú.">
         <div className="mb-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto" role="group" aria-label="Conceptos sugeridos">
@@ -70,7 +81,7 @@ export function DebtForm({ customConcepts, onSaved }: { customConcepts: readonly
         />
       </FormField>
 
-      <FormField label="Tipo" htmlFor="type" error={errors.type}>
+      <FormField label="Tipo" htmlFor="type" error={errors.type} hint={isRecurring ? 'Se repite cada mes sin fin; al pagarlo, el vencimiento pasa solo al mes siguiente.' : undefined}>
         <select id="type" name="type" className="form-input" value={type} onChange={(event) => setType(event.target.value as DebtType)}>
           {DEBT_TYPES.map((debtType) => (
             <option key={debtType} value={debtType}>
@@ -81,25 +92,25 @@ export function DebtForm({ customConcepts, onSaved }: { customConcepts: readonly
       </FormField>
 
       <div className="grid grid-cols-2 gap-3">
-        <FormField label="Monto total" htmlFor="totalAmount" error={errors.totalAmount}>
-          <input id="totalAmount" name="totalAmount" type="number" inputMode="decimal" min="0" step="any" className="form-input" required aria-invalid={Boolean(errors.totalAmount)} />
+        <FormField label={isRecurring ? 'Monto mensual' : 'Monto total'} htmlFor="totalAmount" error={errors.totalAmount}>
+          <input id="totalAmount" name="totalAmount" type="number" inputMode="decimal" min="0" step="any" className="form-input" required defaultValue={debt?.totalAmount} aria-invalid={Boolean(errors.totalAmount)} />
         </FormField>
         {hasInstallments && (
           <FormField label="Cuotas restantes" htmlFor="remainingInstallments" error={errors.remainingInstallments}>
-            <input id="remainingInstallments" name="remainingInstallments" type="number" inputMode="numeric" min="1" step="1" className="form-input" required aria-invalid={Boolean(errors.remainingInstallments)} />
+            <input id="remainingInstallments" name="remainingInstallments" type="number" inputMode="numeric" min="1" step="1" className="form-input" required defaultValue={debt?.remainingInstallments} aria-invalid={Boolean(errors.remainingInstallments)} />
           </FormField>
         )}
       </div>
 
-      <FormField label="Fecha límite de pago" htmlFor="dueDate" error={errors.dueDate}>
-        <input id="dueDate" name="dueDate" type="date" className="form-input" required aria-invalid={Boolean(errors.dueDate)} />
+      <FormField label={isRecurring ? 'Próximo vencimiento' : 'Fecha límite de pago'} htmlFor="dueDate" error={errors.dueDate}>
+        <input id="dueDate" name="dueDate" type="date" className="form-input" required defaultValue={debt ? toDateKey(debt.dueDate) : undefined} aria-invalid={Boolean(errors.dueDate)} />
       </FormField>
 
       <FormStatusMessage state={state} />
 
       <button type="submit" className="btn-primary w-full" disabled={isPending}>
-        {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-        Agregar
+        {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : isEditing ? <Save className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+        {isEditing ? 'Guardar cambios' : 'Agregar'}
       </button>
     </form>
   );

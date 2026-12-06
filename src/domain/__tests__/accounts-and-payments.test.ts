@@ -108,16 +108,23 @@ describe('addMonths', () => {
 
 describe('applyInstallmentPayment', () => {
   it('baja el saldo, descuenta una cuota y adelanta el vencimiento', () => {
-    const result = applyInstallmentPayment({ totalAmount: 300, remainingInstallments: 3, dueDate: date('2026-03-10') }, 100);
+    const result = applyInstallmentPayment({ type: 'CREDIT_CARD', totalAmount: 300, remainingInstallments: 3, dueDate: date('2026-03-10') }, 100);
     expect(result.totalAmount).toBe(200);
     expect(result.remainingInstallments).toBe(2);
     expect(result.dueDate.toISOString().slice(0, 10)).toBe('2026-04-10');
   });
 
   it('no deja valores negativos en la última cuota y mantiene la fecha', () => {
-    const result = applyInstallmentPayment({ totalAmount: 90, remainingInstallments: 1, dueDate: date('2026-03-10') }, 120);
+    const result = applyInstallmentPayment({ type: 'CREDIT_CARD', totalAmount: 90, remainingInstallments: 1, dueDate: date('2026-03-10') }, 120);
     expect(result.totalAmount).toBe(0);
     expect(result.remainingInstallments).toBe(0);
     expect(result.dueDate.toISOString().slice(0, 10)).toBe('2026-03-10');
+  });
+
+  it('en un pago mensual recurrente conserva monto y cuotas, y solo adelanta el vencimiento', () => {
+    const result = applyInstallmentPayment({ type: 'MONTHLY_RECURRING', totalAmount: 500, remainingInstallments: 1, dueDate: date('2026-03-10') }, 500);
+    expect(result.totalAmount).toBe(500);
+    expect(result.remainingInstallments).toBe(1);
+    expect(result.dueDate.toISOString().slice(0, 10)).toBe('2026-04-10');
   });
 });

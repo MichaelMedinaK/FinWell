@@ -1,8 +1,14 @@
+import Link from 'next/link';
 import { Sprout } from 'lucide-react';
 
-export function BrandLogo({ showName = true }: { showName?: boolean }) {
+interface BrandLogoProps {
+  showName?: boolean;
+  onNavigate?: () => void;
+}
+
+export function BrandLogo({ showName = true, onNavigate }: BrandLogoProps) {
   return (
-    <div className="flex items-center gap-2.5">
+    <Link href="/" onClick={onNavigate} aria-label="FinWell, ir al inicio" className="flex w-fit items-center gap-2.5">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-sky-600 text-white shadow-sm">
         <Sprout className="h-5 w-5" aria-hidden />
       </span>
@@ -11,6 +17,6 @@ export function BrandLogo({ showName = true }: { showName?: boolean }) {
           Fin<span className="text-sky-600">Well</span>
         </span>
       )}
-    </div>
+    </Link>
   );
 }

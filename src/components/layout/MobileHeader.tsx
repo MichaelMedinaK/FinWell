@@ -39,9 +39,9 @@ export function MobileHeader({ alertCount, userName, userEmail }: MobileHeaderPr
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-surface/95 backdrop-blur md:hidden">
         <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
           <div className="flex min-w-0 items-center gap-3">
-            <Link href="/" onClick={closeMenu} aria-label="FinWell, ir al inicio" className="shrink-0">
-              <BrandLogo showName={false} />
-            </Link>
+            <div className="shrink-0">
+              <BrandLogo showName={false} onNavigate={closeMenu} />
+            </div>
             <p className="truncate text-lg font-bold tracking-tight text-slate-900">{pageTitle}</p>
           </div>
           <button

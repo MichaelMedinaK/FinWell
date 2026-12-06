@@ -20,7 +20,8 @@ export default async function DebtsPage() {
     listPersonalRecords(user.id),
     listCustomDebtConcepts(user.id),
   ]);
-  const creditCardCount = debts.filter((debt) => debt.type === 'CREDIT_CARD').length;
+  const pendingDebts = debts.filter((debt) => !debt.paidAt);
+  const creditCardCount = pendingDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
 
   return (
     <div className="space-y-6">
@@ -35,11 +36,11 @@ export default async function DebtsPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <div className="card col-span-2 md:col-span-1">
           <p className="text-xs text-slate-500">Deuda total</p>
-          <p className="mt-1 truncate text-xl font-bold text-slate-900 md:text-xl">{formatCurrency(sumOutstandingDebt(debts))}</p>
+          <p className="mt-1 truncate text-xl font-bold text-slate-900 md:text-xl">{formatCurrency(sumOutstandingDebt(pendingDebts))}</p>
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Deudas</p>
-          <p className="mt-1 text-base font-bold text-slate-900 md:text-xl">{debts.length - creditCardCount}</p>
+          <p className="mt-1 text-base font-bold text-slate-900 md:text-xl">{pendingDebts.length - creditCardCount}</p>
         </div>
         <div className="card">
           <p className="text-xs text-slate-500">Tarjetas</p>
@@ -52,13 +53,13 @@ export default async function DebtsPage() {
         {debts.length === 0 ? (
           <EmptyState icon={CreditCard} title="Sin deudas registradas" description="Agrega tus deudas y tarjetas para recibir avisos antes de su vencimiento." />
         ) : (
-          <DebtTable debts={debts} />
+          <DebtTable debts={debts} customConcepts={customConcepts} />
         )}
       </section>
 
       <div className="grid items-start gap-6 border-t border-slate-200 pt-6 lg:grid-cols-2">
         <section className="min-w-0 space-y-4" aria-labelledby="personal-debts-heading">
-          <h2 id="personal-debts-heading" className="font-semibold text-slate-900">Debo / Me deben</h2>
+          <h2 id="personal-debts-heading" className="font-semibold text-slate-900">Cobros y compromisos</h2>
           {personal.debts.length === 0 && <p className="text-sm text-slate-500">Sin compromisos personales.</p>}
           <PersonalRecordsList debts={personal.debts} notes={[]} />
         </section>

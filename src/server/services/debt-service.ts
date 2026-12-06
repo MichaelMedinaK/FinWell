@@ -5,25 +5,25 @@ import { isNewCustomConcept } from '@/domain/debt-concept';
 import type { DebtInput } from '@/lib/validation/debt-input';
 
 export async function listDebtsWithDueInfo(userId: string, referenceDay: Date = today()) {
-  const debts = await prisma.debt.findMany({ where: { userId }, orderBy: { dueDate: 'asc' } });
+  const debts = await prisma.debt.findMany({ where: { userId }, orderBy: [{ paidAt: { sort: 'asc', nulls: 'first' } }, { dueDate: 'asc' }] });
   return withDueInfo(debts, referenceDay);
 }
 
 export async function listDebtAlerts(userId: string, referenceDay: Date = today()) {
   const debts = await prisma.debt.findMany({
-    where: { userId, dueDate: { lte: addDays(referenceDay, ALERT_WINDOW_DAYS) } },
+    where: { userId, paidAt: null, dueDate: { lte: addDays(referenceDay, ALERT_WINDOW_DAYS) } },
     orderBy: { dueDate: 'asc' },
   });
   return selectDebtsNeedingAttention(debts, referenceDay);
 }
 
 export async function listDebtPaymentOptions(userId: string) {
-  const debts = await prisma.debt.findMany({ where: { userId }, orderBy: { dueDate: 'asc' } });
+  const debts = await prisma.debt.findMany({ where: { userId, paidAt: null }, orderBy: { dueDate: 'asc' } });
   return debts.map((debt) => ({ id: debt.id, name: debt.name, installmentAmount: estimateInstallmentAmount(debt) }));
 }
 
 export function listInstallmentSources(userId: string) {
-  return prisma.debt.findMany({ where: { userId }, select: { totalAmount: true, remainingInstallments: true } });
+  return prisma.debt.findMany({ where: { userId, paidAt: null }, select: { totalAmount: true, remainingInstallments: true } });
 }
 
 export async function listCustomDebtConcepts(userId: string): Promise<string[]> {
@@ -31,15 +31,25 @@ export async function listCustomDebtConcepts(userId: string): Promise<string[]> 
   return concepts.map((concept) => concept.name);
 }
 
-export async function createDebt(userId: string, input: DebtInput) {
-  const customConcepts = await listCustomDebtConcepts(userId);
-  const saveConcept = isNewCustomConcept(input.name, customConcepts);
-  const debt = prisma.debt.create({ data: { ...input, userId } });
-  if (!saveConcept) return debt;
+async function rememberCustomConcept(userId: string, name: string) {
+  if (!isNewCustomConcept(name, await listCustomDebtConcepts(userId))) return;
+  await prisma.debtConcept.createMany({ data: [{ userId, name }], skipDuplicates: true });
+}
 
-  const concept = prisma.debtConcept.createMany({ data: [{ userId, name: input.name }], skipDuplicates: true });
-  const [created] = await prisma.$transaction([debt, concept]);
-  return created;
+export async function createDebt(userId: string, input: DebtInput) {
+  const debt = await prisma.debt.create({ data: { ...input, userId } });
+  await rememberCustomConcept(userId, input.name);
+  return debt;
+}
+
+export async function updateDebt(userId: string, id: string, input: DebtInput) {
+  const result = await prisma.debt.updateMany({ where: { id, userId }, data: input });
+  if (result.count > 0) await rememberCustomConcept(userId, input.name);
+  return result;
+}
+
+export function setDebtPaid(userId: string, id: string, paid: boolean) {
+  return prisma.debt.updateMany({ where: { id, userId }, data: { paidAt: paid ? new Date() : null } });
 }
 
 export function deleteDebt(userId: string, id: string) {

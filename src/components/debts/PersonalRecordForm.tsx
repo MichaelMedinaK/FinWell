@@ -10,13 +10,14 @@ import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit
 
 interface PersonalRecordFormProps {
   kind: 'debt' | 'note';
-  defaultDirection?: 'PAYABLE' | 'RECEIVABLE';
+  /** Quién debe: el botón que abre el formulario ya lo define, por eso no se pregunta. */
+  direction?: 'PAYABLE' | 'RECEIVABLE';
   /** Muestra el formulario como tarjeta abierta, sin el desplegable. */
   embedded?: boolean;
   onSaved?: () => void;
 }
 
-export function PersonalRecordForm({ kind, defaultDirection = 'PAYABLE', embedded = false, onSaved }: PersonalRecordFormProps) {
+export function PersonalRecordForm({ kind, direction = 'RECEIVABLE', embedded = false, onSaved }: PersonalRecordFormProps) {
   const isDebt = kind === 'debt';
   const [state, formAction, isPending] = useActionState(isDebt ? createPersonalDebtAction : createPersonalNoteAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
@@ -32,28 +33,14 @@ export function PersonalRecordForm({ kind, defaultDirection = 'PAYABLE', embedde
   return (
     <Wrapper className={embedded ? 'card' : 'border-y border-slate-200 py-3'}>
       {embedded ? (
-        <h2 className="font-semibold text-slate-900">{isDebt ? 'Nuevo cobro o compromiso' : 'Nueva nota'}</h2>
+        <h2 className="font-semibold text-slate-900">{isDebt ? 'Nuevo cobro' : 'Nueva nota'}</h2>
       ) : (
         <summary className="cursor-pointer text-sm font-semibold text-emerald-700">{isDebt ? 'Añadir compromiso' : 'Añadir nota'}</summary>
       )}
       <form ref={formRef} onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
         {isDebt ? (
           <>
-            <fieldset>
-              <legend className="form-label">Tipo</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { value: 'PAYABLE', label: 'Debo' },
-                  { value: 'RECEIVABLE', label: 'Me deben' },
-                ].map(({ value, label }) => (
-                  <label key={value} className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 p-3 text-sm has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                    <input type="radio" name="direction" value={value} defaultChecked={value === defaultDirection} className="accent-emerald-600" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-              {errors.direction && <p className="form-error">{errors.direction}</p>}
-            </fieldset>
+            <input type="hidden" name="direction" value={direction} />
             <FormField label="Persona o referencia" htmlFor={`${prefix}-reference`} error={errors.reference}>
               <input id={`${prefix}-reference`} name="reference" className="form-input" placeholder="Ej: Derek - préstamo" maxLength={120} required aria-invalid={Boolean(errors.reference)} />
             </FormField>

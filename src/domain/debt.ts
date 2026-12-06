@@ -3,13 +3,14 @@ import { addMonths, daysBetween } from './dates';
 export const ALERT_WINDOW_DAYS = 5;
 const URGENT_THRESHOLD_DAYS = 2;
 
-export const DEBT_TYPES = ['DEBT', 'INSTALLMENT_PURCHASE', 'CREDIT_CARD'] as const;
+export const DEBT_TYPES = ['DEBT', 'INSTALLMENT_PURCHASE', 'CREDIT_CARD', 'MONTHLY_RECURRING'] as const;
 export type DebtType = (typeof DEBT_TYPES)[number];
 
 export const DEBT_TYPE_LABELS: Record<DebtType, string> = {
   DEBT: 'Deuda',
   INSTALLMENT_PURCHASE: 'Compra en cuotas',
   CREDIT_CARD: 'Tarjeta de crédito',
+  MONTHLY_RECURRING: 'Pago mensual recurrente',
 };
 
 const INSTALLMENT_DEBT_TYPES: readonly DebtType[] = ['INSTALLMENT_PURCHASE', 'CREDIT_CARD'];
@@ -20,6 +21,11 @@ export function isDebtType(value: unknown): value is DebtType {
 
 export function usesInstallments(type: string): boolean {
   return (INSTALLMENT_DEBT_TYPES as readonly string[]).includes(type);
+}
+
+// Se repite cada mes sin fecha de término (alquiler, luz…): el monto es la cuota mensual, no un saldo que baje.
+export function isRecurringDebt(type: string): boolean {
+  return type === 'MONTHLY_RECURRING';
 }
 
 export function getDebtTypeLabel(type: string): string {
@@ -40,6 +46,7 @@ export interface DebtRecord {
   totalAmount: number;
   remainingInstallments: number;
   dueDate: Date;
+  paidAt?: Date | null;
 }
 
 export type DebtWithDueInfo<T extends DebtRecord = DebtRecord> = T & DueInfo;
@@ -78,8 +85,8 @@ export function estimateInstallmentAmount(debt: Pick<DebtRecord, 'totalAmount' |
   return debt.remainingInstallments > 0 ? debt.totalAmount / debt.remainingInstallments : debt.totalAmount;
 }
 
-export function sumOutstandingDebt(debts: readonly Pick<DebtRecord, 'totalAmount'>[]): number {
-  return debts.reduce((total, debt) => total + debt.totalAmount, 0);
+export function sumOutstandingDebt(debts: readonly Pick<DebtRecord, 'totalAmount' | 'type'>[]): number {
+  return debts.reduce((total, debt) => (isRecurringDebt(debt.type) ? total : total + debt.totalAmount), 0);
 }
 
 export interface DebtPaymentOutcome {
@@ -89,7 +96,11 @@ export interface DebtPaymentOutcome {
 }
 
 // El saldo adeudado baja con cada pago y el vencimiento pasa al mes siguiente mientras queden cuotas.
-export function applyInstallmentPayment(debt: Pick<DebtRecord, 'totalAmount' | 'remainingInstallments' | 'dueDate'>, paidAmount: number): DebtPaymentOutcome {
+// Un pago recurrente no consume saldo ni cuotas: solo avanza el vencimiento un mes.
+export function applyInstallmentPayment(debt: Pick<DebtRecord, 'type' | 'totalAmount' | 'remainingInstallments' | 'dueDate'>, paidAmount: number): DebtPaymentOutcome {
+  if (isRecurringDebt(debt.type)) {
+    return { totalAmount: debt.totalAmount, remainingInstallments: debt.remainingInstallments, dueDate: addMonths(debt.dueDate, 1) };
+  }
   const remainingInstallments = Math.max(debt.remainingInstallments - 1, 0);
   return {
     totalAmount: Math.max(debt.totalAmount - paidAmount, 0),

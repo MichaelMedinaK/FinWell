@@ -56,8 +56,14 @@ describe('debt amounts', () => {
     expect(estimateInstallmentAmount({ totalAmount: 1000, remainingInstallments: 0 })).toBe(1000);
   });
 
-  it('sums the outstanding debt', () => {
-    expect(sumOutstandingDebt([{ totalAmount: 100 }, { totalAmount: 250.5 }])).toBe(350.5);
+  it('sums the outstanding debt, ignoring monthly recurring payments', () => {
+    expect(
+      sumOutstandingDebt([
+        { totalAmount: 100, type: 'DEBT' },
+        { totalAmount: 250.5, type: 'CREDIT_CARD' },
+        { totalAmount: 500, type: 'MONTHLY_RECURRING' },
+      ]),
+    ).toBe(350.5);
   });
 });
 

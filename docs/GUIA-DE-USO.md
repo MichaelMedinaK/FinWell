@@ -46,8 +46,10 @@ Luego, en el navegador, elige **"Instalar aplicación"** (PC) o **"Agregar a pan
 
 | Dispositivo | Menú |
 |-------------|------|
-| Celular | Arriba a la izquierda, el logo (te lleva al inicio) y el título de la página; a la derecha, el botón **Menú** (despliega todas las secciones con ícono, tu cuenta, tema y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
+| Celular | Arriba a la izquierda, el logo y el título de la página; a la derecha, el botón **Menú** (despliega todas las secciones con ícono, tu cuenta, tema y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
 | PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas · Alertas |
+
+El logo de FinWell, visible en todas las pantallas (menú, acceso y bienvenida), siempre te lleva al inicio.
 
 El número rojo sobre **Alertas** (y sobre el botón **Menú** en el celular) incluye pagos, cobros y recordatorios pendientes que requieren atención.
 
@@ -59,7 +61,7 @@ Toca el botón de sol / luna / monitor (en la barra lateral en PC, dentro del **
 
 El panel principal permite registrar todo sin cambiar de pantalla:
 
-- **Registrar movimiento**: elige Entrada o Salida y su tipo. Salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro*. Entradas: *fijo*, *variable / informal* u *otro*. Opcionalmente indica la cuenta. Al pagar una deuda, FinWell descuenta el monto adeudado, baja una cuota y mueve el próximo vencimiento un mes.
+- **Registrar movimiento**: elige Entrada o Salida y su tipo. Salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro*. Entradas: *fijo*, *variable / informal* u *otro*. Opcionalmente indica la cuenta. Al pagar una deuda, FinWell descuenta el monto adeudado, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento).
 - **Recordatorio de saldos**: al entrar, si aún no tienes cuentas, FinWell te pide registrar con cuánto dinero partes. Si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, aparece un aviso con las cuentas atrasadas.
 - **Mis cuentas**: crea cuentas (banco, Mercado Pago, efectivo, dólares físicos…) con su moneda y saldo actual. Los movimientos asociados a una cuenta actualizan su saldo. Cada cuenta muestra cuándo confirmaste su saldo por última vez y el enlace **Actualizar saldo** para corregirlo con lo que tienes hoy (FinWell ajusta el saldo inicial y conserva tus movimientos). Eliminar una cuenta borra también sus movimientos.
 - **Balance actual**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance.
@@ -84,11 +86,11 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **tabla de tus deudas** (monto, cuotas, fecha de vencimiento y estado), ordenada por fecha límite; en pantallas pequeñas se desplaza horizontalmente. Más abajo están **Debo / Me deben** y **Notas y recordatorios**.
+Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**, ordenada por fecha límite: en el celular, una tarjeta por deuda; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En cada una puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
 
-### Debo / Me deben
+### Cobros y compromisos
 
-Pulsa **Ingresar cobro** (viene marcado **Me deben**; también puedes elegir **Debo**). Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
+Pulsa **Ingresar cobro** para anotar dinero que te deben a ti. No hay que elegir entre "Debo" y "Me deben": el botón ya lo define. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
 
 Puedes **Marcar como saldado** cuando pagues o te paguen, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
@@ -103,13 +105,15 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
 | Concepto | Sí | Elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres) |
-| Tipo | Sí | Deuda (un solo pago), Compra en cuotas o Tarjeta de crédito |
-| Monto total | Sí | Mayor a 0 |
-| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, mínimo 1. Con el tipo Deuda el campo no aparece |
+| Tipo | Sí | Deuda (un solo pago), Compra en cuotas, Tarjeta de crédito o **Pago mensual recurrente** (se repite cada mes sin fin: alquiler, luz, agua…) |
+| Monto total | Sí | Mayor a 0. En un pago mensual recurrente se llama **Monto mensual** |
+| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, mínimo 1. Con Deuda y Pago mensual recurrente el campo no aparece |
 | Fecha límite de pago | Sí | Próximo vencimiento |
 
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
-- La **cuota aproximada** (solo en compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
+- La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
+- Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas.
+- Si el monto cambia (por ejemplo, sube el alquiler), usa el ícono de lápiz de la fila para **editar** la deuda y cambiar el monto, el vencimiento o las cuotas.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.
 
@@ -124,7 +128,7 @@ Cada deuda muestra un texto ("Vence hoy", "Vence en 3 días", "Venció ayer"…)
 | 🟡 Amarillo | Próxima: vence en 3 a 5 días |
 | 🟢 Verde | Al día: faltan más de 5 días |
 
-> Por ahora no se puede editar una deuda: después de pagar una cuota, elimínala y vuelve a crearla con la nueva fecha y cuotas (ver sección 8).
+> Las deudas se pueden editar con el lápiz de su fila. Los movimientos, en cambio, solo se crean y eliminan.
 
 ## 6. Alertas
 
@@ -166,7 +170,7 @@ Si el servidor falla al iniciar sesión, la app muestra "No pudimos conectar con
 
 ## 8. Limitaciones conocidas y próximas mejoras
 
-- No hay edición de deudas ni movimientos (solo crear y eliminar).
+- No hay edición de movimientos (solo crear y eliminar).
 - Las alertas se ven dentro de la app; no hay notificaciones push.
 - En local, los datos viven en el volumen Docker `finwell-db-data`; en producción, en Supabase.
 - Aún no hay verificación de correo.
