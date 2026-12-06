@@ -4,8 +4,8 @@ import { estimateInstallmentAmount, type DebtRecord } from './debt';
  * Umbrales de carga financiera (cuotas mensuales / ingreso mensual) usados como referencia
  * habitual por la banca: hasta 30% se considera sano y desde 50% compromete el presupuesto.
  */
-const HEALTHY_MAX_PERCENT = 30;
-const MODERATE_MAX_PERCENT = 50;
+export const HEALTHY_MAX_PERCENT = 30;
+export const MODERATE_MAX_PERCENT = 50;
 
 export type DebtLoadLevel = 'healthy' | 'moderate' | 'high';
 

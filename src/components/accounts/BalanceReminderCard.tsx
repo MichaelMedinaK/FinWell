@@ -1,45 +1,34 @@
-'use client';
-
-import { PiggyBank, Plus, RefreshCw, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { PiggyBank, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
 import { BALANCE_REMINDER_DAYS, type BalanceReminder } from '@/domain/account';
+import { balanceReminderNotificationKey } from '@/domain/notification';
+import { cn } from '@/lib/cn';
 import { formatDaysAgo } from '@/lib/format';
+import { NotificationReadToggle, UnreadDot } from '@/components/alerts/NotificationReadToggle';
 
-const DISMISSED_STORAGE_KEY = 'finwell:balance-reminder-dismissed';
-
-function goToAccounts(focusNewAccount: boolean) {
-  document.getElementById('mis-cuentas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (focusNewAccount) document.getElementById('account-name')?.focus({ preventScroll: true });
+interface BalanceReminderCardProps {
+  reminder: BalanceReminder;
+  isRead: boolean;
 }
 
-export function BalanceReminderCard({ reminder }: { reminder: BalanceReminder | null }) {
-  const [isDismissed, setIsDismissed] = useState(false);
-
-  // Se descarta solo por sesión del navegador: si los saldos siguen atrasados, el aviso vuelve la próxima vez.
-  useEffect(() => {
-    setIsDismissed(sessionStorage.getItem(DISMISSED_STORAGE_KEY) === '1');
-  }, []);
-
-  if (!reminder || isDismissed) return null;
-
+export function BalanceReminderCard({ reminder, isRead }: BalanceReminderCardProps) {
   const isFirstSetup = reminder.kind === 'NO_ACCOUNTS';
   const Icon = isFirstSetup ? PiggyBank : RefreshCw;
 
-  function dismiss() {
-    sessionStorage.setItem(DISMISSED_STORAGE_KEY, '1');
-    setIsDismissed(true);
-  }
-
   return (
-    <section className="relative flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 pr-12 text-amber-800" aria-labelledby="balance-reminder-title">
+    <section
+      className={cn('flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-800', isRead && 'opacity-70')}
+      aria-labelledby="balance-reminder-title"
+    >
       <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div className="min-w-0 space-y-2">
-        <h2 id="balance-reminder-title" className="text-sm font-semibold">
-          {isFirstSetup ? 'Registra con cuánto dinero partes' : 'Actualiza el saldo de tus cuentas'}
+        <h2 id="balance-reminder-title" className="flex items-center gap-2 text-sm font-semibold">
+          <UnreadDot isRead={isRead} />
+          {isFirstSetup ? 'Agrega tu primera cuenta' : 'Actualiza el saldo de tus cuentas'}
         </h2>
         {isFirstSetup ? (
           <p className="text-sm">
-            Agrega tus cuentas (banco, billetera digital o efectivo) con el dinero que tienes hoy en cada una. Así tu balance parte desde la realidad.
+            Agrega tu banco, billetera digital o efectivo por su nombre. Si quieres, después puedes actualizar su saldo en “Ver cuentas”.
           </p>
         ) : (
           <>
@@ -56,18 +45,13 @@ export function BalanceReminderCard({ reminder }: { reminder: BalanceReminder | 
             </ul>
           </>
         )}
-        <button
-          type="button"
-          onClick={() => goToAccounts(isFirstSetup)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-amber-500"
-        >
-          {isFirstSetup ? <Plus className="h-4 w-4" aria-hidden /> : <RefreshCw className="h-4 w-4" aria-hidden />}
-          {isFirstSetup ? 'Agregar cuenta' : 'Ir a Mis cuentas'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/movimientos#mis-cuentas" className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-amber-500">
+            {isFirstSetup ? 'Agregar cuenta' : 'Ir a Mis cuentas'}
+          </Link>
+          <NotificationReadToggle notificationKey={balanceReminderNotificationKey(reminder)} isRead={isRead} />
+        </div>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Cerrar aviso" className="absolute right-2 top-2 rounded-lg p-2 text-amber-700 hover:bg-amber-100">
-        <X className="h-4 w-4" aria-hidden />
-      </button>
     </section>
   );
 }

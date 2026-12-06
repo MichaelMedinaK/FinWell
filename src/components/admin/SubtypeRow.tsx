@@ -2,6 +2,7 @@
 
 import { Loader2, Power, Save, Trash2 } from 'lucide-react';
 import { useState, useTransition, type FormEvent } from 'react';
+import type { TransactionType } from '@/domain/transaction';
 import { cn } from '@/lib/cn';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/form-state';
 import { SUBTYPE_LABEL_MAX_LENGTH } from '@/lib/validation/transaction-subtype-input';
@@ -14,13 +15,14 @@ import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 
 interface SubtypeRowProps {
   id: string;
+  type: TransactionType;
   label: string;
   requiresDescription: boolean;
   active: boolean;
   isSystem: boolean;
 }
 
-export function SubtypeRow({ id, label, requiresDescription, active, isSystem }: SubtypeRowProps) {
+export function SubtypeRow({ id, type, label, requiresDescription, active, isSystem }: SubtypeRowProps) {
   const [feedback, setFeedback] = useState<FormState>(INITIAL_FORM_STATE);
   const [isPending, startTransition] = useTransition();
 
@@ -50,7 +52,7 @@ export function SubtypeRow({ id, label, requiresDescription, active, isSystem }:
         />
         <label className="flex items-center gap-2 text-sm text-slate-700">
           <input name="requiresDescription" type="checkbox" defaultChecked={requiresDescription} className="h-4 w-4 accent-emerald-600" />
-          Pide descripción
+          {type === 'INCOME' ? 'Mostrar detalle opcional' : 'Pide descripción'}
         </label>
         <button type="submit" disabled={isPending} className="btn-secondary px-3 py-2" aria-label={`Guardar ${label}`}>
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}

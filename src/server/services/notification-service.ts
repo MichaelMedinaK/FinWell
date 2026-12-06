@@ -1,0 +1,46 @@
+import { buildBalanceReminder } from '@/domain/account';
+import { today } from '@/domain/dates';
+import {
+  balanceReminderNotificationKey, countUnread, debtNotificationKey,
+  personalDebtNotificationKey, personalNoteNotificationKey,
+} from '@/domain/notification';
+import { prisma } from '@/lib/prisma';
+import { listDebtAlerts } from './debt-service';
+import { listPersonalAlerts } from './personal-record-service';
+
+export async function listReadNotificationKeys(userId: string): Promise<Set<string>> {
+  const rows = await prisma.notificationRead.findMany({ where: { userId }, select: { key: true } });
+  return new Set(rows.map((row) => row.key));
+}
+
+export async function getNotifications(userId: string, referenceDay: Date = today()) {
+  const [debtAlerts, personal, accounts, readKeys] = await Promise.all([
+    listDebtAlerts(userId, referenceDay),
+    listPersonalAlerts(userId, referenceDay),
+    prisma.moneyAccount.findMany({ where: { userId }, select: { id: true, name: true, balanceUpdatedAt: true } }),
+    listReadNotificationKeys(userId),
+  ]);
+  const balanceReminder = buildBalanceReminder(accounts, referenceDay);
+
+  const keys = [
+    ...debtAlerts.map(debtNotificationKey),
+    ...personal.debts.map((debt) => personalDebtNotificationKey(debt.id)),
+    ...personal.notes.map((note) => personalNoteNotificationKey(note.id)),
+    ...(balanceReminder ? [balanceReminderNotificationKey(balanceReminder)] : []),
+  ];
+
+  return { debtAlerts, personal, balanceReminder, readKeys, keys, unreadCount: countUnread(keys, readKeys) };
+}
+
+export async function setNotificationRead(userId: string, key: string, isRead: boolean): Promise<void> {
+  if (isRead) {
+    await prisma.notificationRead.createMany({ data: [{ userId, key }], skipDuplicates: true });
+  } else {
+    await prisma.notificationRead.deleteMany({ where: { userId, key } });
+  }
+}
+
+export async function markNotificationsRead(userId: string, keys: readonly string[]): Promise<void> {
+  if (keys.length === 0) return;
+  await prisma.notificationRead.createMany({ data: keys.map((key) => ({ userId, key })), skipDuplicates: true });
+}

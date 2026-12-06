@@ -1,17 +1,21 @@
 import { Bell, BellRing, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import { ALERT_WINDOW_DAYS, estimateInstallmentAmount, getDebtTypeLabel, type DebtWithDueInfo } from '@/domain/debt';
+import { debtNotificationKey } from '@/domain/notification';
 import { cn } from '@/lib/cn';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { DUE_STATUS_STYLES } from '@/components/debts/due-status-presentation';
 import { DueStatusBadge } from '@/components/debts/DueStatusBadge';
+import { NotificationReadToggle, UnreadDot } from './NotificationReadToggle';
 
 interface AlertsPanelProps {
   alerts: readonly DebtWithDueInfo[];
   showViewAllLink?: boolean;
+  // Si se entrega, cada pago muestra su estado leído / no leído y permite cambiarlo.
+  readKeys?: ReadonlySet<string>;
 }
 
-export function AlertsPanel({ alerts, showViewAllLink = false }: AlertsPanelProps) {
+export function AlertsPanel({ alerts, showViewAllLink = false, readKeys }: AlertsPanelProps) {
   const hasAlerts = alerts.length > 0;
   const HeaderIcon = hasAlerts ? BellRing : Bell;
 
@@ -35,20 +39,36 @@ export function AlertsPanel({ alerts, showViewAllLink = false }: AlertsPanelProp
 
       {hasAlerts ? (
         <ul className="mt-4 space-y-2">
-          {alerts.map((debt) => (
-            <li
-              key={debt.id}
-              className={cn('flex flex-wrap items-center justify-between gap-2 rounded-xl border border-l-4 border-slate-100 bg-slate-50/60 p-3', DUE_STATUS_STYLES[debt.status].accent)}
-            >
-              <div className="min-w-0">
-                <p className="truncate font-medium text-slate-900">{debt.name}</p>
-                <p className="text-xs text-slate-500">
-                  {getDebtTypeLabel(debt.type)} · {formatCurrency(estimateInstallmentAmount(debt))} · {formatDate(debt.dueDate)}
-                </p>
-              </div>
-              <DueStatusBadge daysUntilDue={debt.daysUntilDue} status={debt.status} />
-            </li>
-          ))}
+          {alerts.map((debt) => {
+            const key = debtNotificationKey(debt);
+            const isRead = readKeys?.has(key) ?? false;
+            return (
+              <li
+                key={debt.id}
+                className={cn(
+                  'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-l-4 border-slate-100 bg-slate-50/60 p-3',
+                  DUE_STATUS_STYLES[debt.status].accent,
+                  isRead && 'opacity-70',
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-medium text-slate-900">
+                    {readKeys && <UnreadDot isRead={isRead} />}
+                    <span className="truncate">{debt.name}</span>
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {getDebtTypeLabel(debt.type)} · {formatCurrency(estimateInstallmentAmount(debt))} · {formatDate(debt.dueDate)}
+                  </p>
+                </div>
+                <DueStatusBadge daysUntilDue={debt.daysUntilDue} status={debt.status} />
+                {readKeys && (
+                  <div className="w-full">
+                    <NotificationReadToggle notificationKey={key} isRead={isRead} />
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">

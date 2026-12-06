@@ -3,6 +3,7 @@ import { applyInstallmentPayment } from '@/domain/debt';
 import { DEBT_PAYMENT_SUBTYPE } from '@/domain/transaction';
 import { APP_CURRENCY } from '@/lib/config';
 import { prisma } from '@/lib/prisma';
+import type { TransactionFilters } from '@/lib/validation/transaction-filter-input';
 import type { TransactionInput } from '@/lib/validation/transaction-input';
 
 const DEFAULT_LIST_LIMIT = 50;
@@ -14,9 +15,23 @@ function mainCurrencyScope(userId: string): Prisma.TransactionWhereInput {
   return { userId, OR: [{ accountId: null }, { account: { currency: APP_CURRENCY } }] };
 }
 
-export function listRecentTransactions(userId: string, limit: number = DEFAULT_LIST_LIMIT) {
+function filtersToWhere(userId: string, filters: TransactionFilters): Prisma.TransactionWhereInput {
+  const where: Prisma.TransactionWhereInput = { userId };
+  if (filters.type) where.type = filters.type;
+  if (filters.accountId !== undefined) where.accountId = filters.accountId;
+  if (filters.from || filters.to) where.date = { gte: filters.from, lte: filters.to };
+  if (filters.query) {
+    where.OR = [
+      { description: { contains: filters.query, mode: 'insensitive' } },
+      { category: { contains: filters.query, mode: 'insensitive' } },
+    ];
+  }
+  return where;
+}
+
+export function listRecentTransactions(userId: string, filters: TransactionFilters = {}, limit: number = DEFAULT_LIST_LIMIT) {
   return prisma.transaction.findMany({
-    where: { userId },
+    where: filtersToWhere(userId, filters),
     include: { account: { select: { name: true, currency: true } } },
     orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     take: limit,

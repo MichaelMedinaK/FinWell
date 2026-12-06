@@ -28,6 +28,15 @@ describe('parseTransactionInput', () => {
     expect(result.success && result.data.description).toBe('Sueldo');
   });
 
+  it.each([
+    { detail: '   ', expected: 'Me pagaron una deuda' },
+    { detail: ' Ana ', expected: 'Ana' },
+  ])('permite registrar un ingreso con el detalle "$detail"', ({ detail, expected }) => {
+    const option = { type: 'INCOME', code: 'DEBT_RECEIVED', label: 'Me pagaron una deuda', requiresDescription: true } as const;
+    const result = parseWithSubtypes({ type: 'INCOME', subtype: option.code, amount: '1500', description: detail, date: '2026-03-10' }, [option]);
+    expect(result.success && result.data.description).toBe(expected);
+  });
+
   it('exige la deuda en un pago de deuda y permite descripción vacía', () => {
     const base = { ...validExpense, subtype: 'DEBT_PAYMENT', description: '' };
     const missing = parseTransactionInput(base);
@@ -46,18 +55,25 @@ describe('parseTransactionInput', () => {
 });
 
 describe('parseMoneyAccountInput', () => {
-  it('normaliza moneda y saldo vacío', () => {
-    const result = parseMoneyAccountInput({ name: 'Mercado Pago', kind: 'WALLET', currency: 'usd', initialBalance: '' });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.currency).toBe('USD');
-      expect(result.data.initialBalance).toBe(0);
-    }
+  it('acepta solo el nombre y recorta los espacios', () => {
+    expect(parseMoneyAccountInput({ name: ' Mercado Pago ' })).toEqual({
+      success: true,
+      data: { name: 'Mercado Pago' },
+    });
   });
 
-  it('rechaza nombre vacío y tipo inválido', () => {
-    const result = parseMoneyAccountInput({ name: '', kind: 'NOPE', currency: 'CLP' });
-    expect(result.success).toBe(false);
+  it('ignora los campos que ya no forman parte del alta', () => {
+    expect(parseMoneyAccountInput({ name: 'Mercado Pago', kind: 'WALLET', currency: 'USD', initialBalance: '500' })).toEqual({
+      success: true,
+      data: { name: 'Mercado Pago' },
+    });
+  });
+
+  it.each(['   ', 'a'.repeat(41)])('rechaza un nombre inválido (%j)', (name) => {
+    expect(parseMoneyAccountInput({ name })).toEqual({
+      success: false,
+      errors: { name: expect.any(String) },
+    });
   });
 });
 

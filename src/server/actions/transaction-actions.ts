@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import type { FormState } from '@/lib/form-state';
+import type { FormState, MoneyAccountFormState } from '@/lib/form-state';
 import { parseAccountBalanceInput, parseMoneyAccountInput } from '@/lib/validation/money-account-input';
 import { parseTransactionInput } from '@/lib/validation/transaction-input';
 import { requireUserId } from '@/server/auth/session';
@@ -30,22 +30,24 @@ export async function createTransactionAction(_previousState: FormState, formDat
   return { status: 'success', message: 'Movimiento registrado.' };
 }
 
-export async function createMoneyAccountAction(_previousState: FormState, formData: FormData): Promise<FormState> {
+export async function createMoneyAccountAction(_previousState: MoneyAccountFormState, formData: FormData): Promise<MoneyAccountFormState> {
   const userId = await requireUserId();
   const result = parseMoneyAccountInput(Object.fromEntries(formData));
   if (!result.success) {
     return { status: 'error', message: 'Revisa los campos marcados.', errors: result.errors };
   }
 
+  let accountId: string;
   try {
-    await createMoneyAccount(userId, result.data);
+    const account = await createMoneyAccount(userId, result.data);
+    accountId = account.id;
   } catch (error) {
     if (isPersistenceError(error)) return { status: 'error', message: PERSISTENCE_ERROR_MESSAGE };
     throw error;
   }
 
   revalidatePath('/', 'layout');
-  return { status: 'success', message: 'Cuenta agregada.' };
+  return { status: 'success', message: 'Cuenta agregada.', accountId };
 }
 
 export async function updateMoneyAccountBalanceAction(accountId: string, _previousState: FormState, formData: FormData): Promise<FormState> {

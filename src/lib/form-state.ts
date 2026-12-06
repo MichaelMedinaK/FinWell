@@ -4,4 +4,9 @@ export interface FormState {
   errors?: Partial<Record<string, string>>;
 }
 
+export type MoneyAccountFormState = Omit<FormState, 'status'> & (
+  | { status: 'idle' | 'error' }
+  | { status: 'success'; accountId: string }
+);
+
 export const INITIAL_FORM_STATE: FormState = { status: 'idle' };

@@ -22,7 +22,7 @@ export function NewSubtypeForm({ type }: { type: TransactionType }) {
       </FormField>
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input name="requiresDescription" type="checkbox" defaultChecked className="h-4 w-4 accent-emerald-600" />
-        Pide descripción al registrar el movimiento
+        {type === 'INCOME' ? 'Mostrar detalle opcional' : 'Pide descripción al registrar el movimiento'}
       </label>
       <FormStatusMessage state={state} />
       <button type="submit" disabled={isPending} className="btn-primary">

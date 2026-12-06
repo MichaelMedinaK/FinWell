@@ -1,8 +1,8 @@
 'use client';
 
-import { CircleHelp } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { DASHBOARD_TOUR_STEPS, type TourStep } from './tour-steps';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { DASHBOARD_TOUR_PARAM, DASHBOARD_TOUR_STEPS, type TourStep } from './tour-steps';
 
 const SPOTLIGHT_PADDING = 6;
 const HEADER_OFFSET = 88;
@@ -39,12 +39,22 @@ export function DashboardTour({ userId }: { userId: string }) {
   const [index, setIndex] = useState<number | null>(null);
   const [rect, setRect] = useState<Rect | null>(null);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const requestedFromMenu = useSearchParams().has(DASHBOARD_TOUR_PARAM);
   const seenKey = `finwell:tour-seen:${userId}`;
 
   const start = useCallback(() => {
     setSteps(buildAvailableSteps());
     setIndex(0);
   }, []);
+
+  useEffect(() => {
+    if (!requestedFromMenu) return;
+    router.replace(pathname, { scroll: false });
+    window.scrollTo({ top: 0 });
+    start();
+  }, [requestedFromMenu, router, pathname, start]);
 
   const close = useCallback(() => {
     localStorage.setItem(seenKey, '1');
@@ -106,11 +116,6 @@ export function DashboardTour({ userId }: { userId: string }) {
 
   return (
     <>
-      <button type="button" onClick={start} className="btn-secondary px-3.5 py-2">
-        <CircleHelp className="h-4 w-4" aria-hidden />
-        Guía de uso
-      </button>
-
       {step && index !== null && (
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
           {rect ? (

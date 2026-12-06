@@ -1,8 +1,9 @@
 'use client';
 
-import { Loader2, Plus } from 'lucide-react';
-import { useActionState, useEffect, useState } from 'react';
+import { ArrowDownLeft, ArrowUpRight, Check, Loader2, Plus } from 'lucide-react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
+import { cn } from '@/lib/cn';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { formatCurrency } from '@/lib/format';
 import { createTransactionAction } from '@/server/actions/transaction-actions';
@@ -25,13 +26,16 @@ export interface DebtOption {
 interface TransactionFormProps {
   defaultDate: string;
   accounts: readonly AccountOption[];
+  accountId: string;
   debts: readonly DebtOption[];
   subtypes: readonly TransactionSubtypeOption[];
+  hidden?: boolean;
+  onAccountChange: (accountId: string) => void;
   onSaved?: () => void;
-  onAccountsLinkClick?: () => void;
+  onCreateAccount?: () => void;
 }
 
-export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSaved, onAccountsLinkClick }: TransactionFormProps) {
+export function TransactionForm({ defaultDate, accounts, accountId, debts, subtypes, hidden = false, onAccountChange, onSaved, onCreateAccount }: TransactionFormProps) {
   const [state, formAction, isPending] = useActionState(createTransactionAction, INITIAL_FORM_STATE);
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
   const [type, setType] = useState<TransactionType>('EXPENSE');
@@ -39,7 +43,14 @@ export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSave
   const [subtype, setSubtype] = useState<string>(() => firstSubtypeOf('EXPENSE'));
   const [debtId, setDebtId] = useState('');
   const [formVersion, setFormVersion] = useState(0);
+  const accountSelectRef = useRef<HTMLSelectElement>(null);
+  const restoreAccountFocus = useRef(false);
   const errors = state.errors ?? {};
+
+  useEffect(() => {
+    if (!hidden && restoreAccountFocus.current) accountSelectRef.current?.focus();
+    restoreAccountFocus.current = hidden;
+  }, [hidden]);
 
   // Remontar el formulario tras guardar evita que el reset del DOM desincronice los campos controlados.
   useEffect(() => {
@@ -55,7 +66,10 @@ export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSave
   const selectedDebt = debts.find((debt) => debt.id === debtId);
   const typeOptions = subtypes.filter((option) => option.type === type);
   // Opciones como "Sueldo" no necesitan descripción: se oculta el campo y se guarda el nombre de la opción.
-  const needsDescription = !isDebtPayment && (findSubtypeOption(subtypes, type, subtype)?.requiresDescription ?? true);
+  const showsDescription = findSubtypeOption(subtypes, type, subtype)?.requiresDescription ?? true;
+  const descriptionLabel = isDebtPayment ? 'Nota' : type === 'INCOME' ? 'Detalle' : 'Descripción';
+  const descriptionHint = isDebtPayment || type === 'INCOME' ? 'Opcional' : undefined;
+  const descriptionExample = isDebtPayment ? 'Ej: Cuota de mayo' : type === 'INCOME' ? 'Ej: Ana me devolvió un préstamo' : 'Ej: Supermercado';
 
   function changeType(nextType: TransactionType) {
     setType(nextType);
@@ -64,25 +78,36 @@ export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSave
   }
 
   return (
-    <form id="registrar-movimiento" data-tour="register" key={formVersion} ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
+    <form id="registrar-movimiento" data-tour="register" key={formVersion} ref={formRef} onSubmit={handleSubmit} className="card space-y-4" hidden={hidden} noValidate>
       <h2 className="font-semibold text-slate-900">Registrar movimiento</h2>
 
       <fieldset>
         <legend className="form-label">Tipo</legend>
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-          {TRANSACTION_TYPES.map((option) => (
-            <label key={option} className="cursor-pointer">
-              <input type="radio" name="type" value={option} checked={type === option} onChange={() => changeType(option)} className="peer sr-only" />
-              <span className="block rounded-lg py-2 text-center text-sm font-medium text-slate-600 transition peer-checked:bg-surface peer-checked:text-slate-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500">
-                {TRANSACTION_TYPE_LABELS[option]}
-              </span>
-            </label>
-          ))}
+        <div className="grid grid-cols-2 gap-2">
+          {TRANSACTION_TYPES.map((option) => {
+            const isIncome = option === 'INCOME';
+            const Icon = isIncome ? ArrowDownLeft : ArrowUpRight;
+            return (
+              <label key={option} className="cursor-pointer">
+                <input type="radio" name="type" value={option} checked={type === option} onChange={() => changeType(option)} className="peer sr-only" />
+                <span className={cn(
+                  'flex items-center justify-center gap-1.5 rounded-xl border border-slate-400 bg-surface py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface',
+                  isIncome
+                    ? 'peer-checked:border-emerald-700 peer-checked:bg-emerald-100 peer-checked:text-emerald-800'
+                    : 'peer-checked:border-rose-700 peer-checked:bg-rose-100 peer-checked:text-rose-800',
+                )}>
+                  <Icon className="h-4 w-4" aria-hidden />
+                  {TRANSACTION_TYPE_LABELS[option]}
+                  <Check className={cn('h-3.5 w-3.5', type !== option && 'invisible')} aria-hidden />
+                </span>
+              </label>
+            );
+          })}
         </div>
         {errors.type && <p className="form-error">{errors.type}</p>}
       </fieldset>
 
-      <FormField label={type === 'EXPENSE' ? '¿Qué tipo de gasto es?' : '¿Qué tipo de ingreso es?'} htmlFor="subtype" error={errors.subtype}>
+      <FormField label={type === 'EXPENSE' ? 'Categoría del gasto' : 'Categoría del ingreso'} htmlFor="subtype" error={errors.subtype}>
         <select id="subtype" name="subtype" className="form-input" value={subtype} onChange={(event) => setSubtype(event.target.value)}>
           {typeOptions.map((option) => (
             <option key={option.code} value={option.code}>
@@ -122,13 +147,19 @@ export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSave
       <FormField label={type === 'EXPENSE' ? '¿Desde qué cuenta?' : '¿A qué cuenta entra?'} htmlFor="accountId" error={errors.accountId} hint={
           <>
             {accounts.length === 0 ? 'Opcional. Aún no tienes cuentas. ' : 'Opcional. '}
-            <a href="#mis-cuentas" onClick={onAccountsLinkClick} className="font-medium text-emerald-700 underline">
-              Crear cuenta nueva
-            </a>
+            {onCreateAccount ? (
+              <button type="button" onClick={onCreateAccount} disabled={isPending} className="font-medium text-emerald-700 underline disabled:opacity-60">
+                Crear cuenta nueva
+              </button>
+            ) : (
+              <a href="#mis-cuentas" className="font-medium text-emerald-700 underline">
+                Crear cuenta nueva
+              </a>
+            )}
           </>
         }
       >
-        <select id="accountId" name="accountId" className="form-input" defaultValue="">
+        <select id="accountId" name="accountId" ref={accountSelectRef} className="form-input" value={accountId} onChange={(event) => onAccountChange(event.target.value)}>
           <option value="">Sin cuenta</option>
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
@@ -138,15 +169,11 @@ export function TransactionForm({ defaultDate, accounts, debts, subtypes, onSave
         </select>
       </FormField>
 
-      {(needsDescription || isDebtPayment) && (
-        <FormField label={isDebtPayment ? 'Nota' : 'Descripción'} htmlFor="description" error={errors.description} hint={isDebtPayment ? 'Opcional' : undefined}>
-          <input id="description" name="description" type="text" maxLength={120} placeholder={isDebtPayment ? 'Ej: Cuota de mayo' : 'Ej: Supermercado'} className="form-input" aria-invalid={Boolean(errors.description)} />
+      {(showsDescription || isDebtPayment) && (
+        <FormField label={descriptionLabel} htmlFor="description" error={errors.description} hint={descriptionHint}>
+          <input id="description" name="description" type="text" maxLength={120} placeholder={descriptionExample} className="form-input" aria-invalid={Boolean(errors.description)} />
         </FormField>
       )}
-
-      <FormField label="Categoría" htmlFor="category" error={errors.category} hint="Opcional">
-        <input id="category" name="category" type="text" maxLength={40} placeholder="Ej: Alimentación" className="form-input" />
-      </FormField>
 
       <FormStatusMessage state={state} />
 

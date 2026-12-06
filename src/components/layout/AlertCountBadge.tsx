@@ -10,7 +10,7 @@ export function AlertCountBadge({ count, className }: { count: number; className
         'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white',
         className,
       )}
-      aria-label={`${count} alertas`}
+      aria-label={`${count} alertas sin leer`}
     >
       {count > MAX_DISPLAYED_COUNT ? `${MAX_DISPLAYED_COUNT}+` : count}
     </span>

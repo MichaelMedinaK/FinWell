@@ -16,7 +16,7 @@ export interface AccountSummary {
   balanceUpdatedAt: Date;
 }
 
-export function AccountsPanel({ accounts }: { accounts: readonly AccountSummary[] }) {
+export function AccountsPanel({ accounts, showAddForm = true }: { accounts: readonly AccountSummary[]; showAddForm?: boolean }) {
   return (
     <section id="mis-cuentas" data-tour="accounts" className="card space-y-4 scroll-mt-20" aria-labelledby="accounts-title">
       <div className="flex items-center gap-2">
@@ -27,7 +27,7 @@ export function AccountsPanel({ accounts }: { accounts: readonly AccountSummary[
       </div>
 
       {accounts.length === 0 ? (
-        <p className="text-sm text-slate-500">Agrega tu banco, Mercado Pago, efectivo o dólares físicos para saber dónde tienes tu dinero.</p>
+        <p className="text-sm text-slate-500">Agrega tu banco, Mercado Pago u otra billetera por su nombre para identificarla en tus movimientos.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {accounts.map((account) => {
@@ -58,7 +58,7 @@ export function AccountsPanel({ accounts }: { accounts: readonly AccountSummary[
         </ul>
       )}
 
-      <AddAccountForm />
+      {showAddForm && <AddAccountForm />}
     </section>
   );
 }

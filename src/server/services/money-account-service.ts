@@ -1,4 +1,5 @@
 import { computeAccountBalance, initialBalanceFor } from '@/domain/account';
+import { APP_CURRENCY } from '@/lib/config';
 import { prisma } from '@/lib/prisma';
 import type { MoneyAccountInput } from '@/lib/validation/money-account-input';
 
@@ -20,7 +21,7 @@ export async function listAccountsWithBalance(userId: string) {
 }
 
 export function createMoneyAccount(userId: string, input: MoneyAccountInput) {
-  return prisma.moneyAccount.create({ data: { ...input, userId } });
+  return prisma.moneyAccount.create({ data: { userId, name: input.name, kind: 'OTHER', currency: APP_CURRENCY } });
 }
 
 // Guarda el saldo que el usuario declara hoy: recalcula el saldo inicial para conservar sus movimientos.

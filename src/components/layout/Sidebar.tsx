@@ -7,6 +7,7 @@ import { LogoutButton } from '@/components/auth/LogoutButton';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { AlertCountBadge } from './AlertCountBadge';
 import { BrandLogo } from './BrandLogo';
+import { GuideButton } from './GuideButton';
 import { ADMIN_NAV_ITEM, isActivePath, NAV_ITEMS } from './nav-items';
 
 interface SidebarProps {
@@ -59,6 +60,7 @@ export function Sidebar({ alertCount, userName, userEmail, isAdmin }: SidebarPro
           <p className="truncate text-xs text-slate-500">{userEmail}</p>
         </div>
         <ThemeToggle />
+        <GuideButton />
         <LogoutButton />
       </div>
     </aside>

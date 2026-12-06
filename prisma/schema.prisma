@@ -45,6 +45,7 @@ model User {
   personalDebts PersonalDebt[]
   personalNotes PersonalNote[]
   debtConcepts  DebtConcept[]
+  notificationReads NotificationRead[]
 }
 
 // Conceptos de deuda creados por el usuario; solo él los ve. El catálogo fijo vive en src/domain/debt-concept.ts.
@@ -56,6 +57,18 @@ model DebtConcept {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, name])
+}
+
+// Notificaciones que el usuario marcó como leídas. Las notificaciones se calculan al vuelo (deudas, cobros, notas, saldos);
+// `key` las identifica (ver src/domain/notification.ts). Sin fila = no leída.
+model NotificationRead {
+  id     String   @id @default(cuid())
+  userId String
+  key    String
+  readAt DateTime @default(now())
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }
 
 // Opciones del selector "¿Qué tipo de ingreso/gasto es?"; las administra un ADMIN desde /admin.

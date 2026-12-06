@@ -29,7 +29,7 @@ Al crear tu cuenta verás un asistente rápido de 5 pasos:
 4. **Gastos fijos**: gastos mensuales aproximados que no son deudas (luz, agua, arriendo…).
 5. **Resumen**: revisa todo y pulsa **Ir a mi panel**.
 
-Puedes pulsar **Omitir por ahora**. Si indicaste ingresos, el Resumen mostrará la tarjeta **Carga de deudas** (menos de 30 % saludable, 30–49 % moderada, 50 % o más alta).
+Puedes pulsar **Omitir por ahora**. Si indicaste ingresos, el Resumen mostrará la tarjeta **Carga de deudas**, que indica qué porcentaje de tu ingreso mensual se va en cuotas (cuánto pagas al mes frente a cuánto ganas, con una barra que marca los límites y una frase del tipo "de cada $100 que ganas, $X van a cuotas"): menos de 30 % saludable, 30–49 % moderada, 50 % o más alta.
 
 ### Instalar como app en el celular o PC
 
@@ -46,12 +46,12 @@ Luego, en el navegador, elige **"Instalar aplicación"** (PC) o **"Agregar a pan
 
 | Dispositivo | Menú |
 |-------------|------|
-| Celular | Arriba a la izquierda, el logo y el título de la página; a la derecha, el botón **Menú** (despliega el cambio de tema, tu perfil y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
+| Celular | Arriba a la izquierda, el logo y el título de la página; a la derecha, el botón **Menú** (despliega el cambio de tema, tu perfil, **Guía de uso** y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
 | PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas · Alertas |
 
 El logo de FinWell, visible en todas las pantallas (menú, acceso y bienvenida), siempre te lleva al inicio.
 
-El número rojo sobre **Alertas** incluye pagos, cobros y recordatorios pendientes que requieren atención.
+El número rojo sobre **Alertas** cuenta los pagos, cobros, recordatorios y avisos de saldos **no leídos**.
 
 ### Tema claro / oscuro
 
@@ -59,30 +59,32 @@ Toca el botón de sol / luna / monitor (en la barra lateral en PC, dentro del **
 
 ## 3. Resumen (Inicio)
 
-La primera vez que entras al Resumen, FinWell te muestra una **guía interactiva** que resalta cada zona paso a paso (Siguiente / Atrás / Omitir, o la tecla Esc). Puedes repetirla cuando quieras con el botón **Guía de uso**, arriba a la derecha del título.
+La primera vez que entras al Resumen, FinWell te muestra una **guía interactiva** que resalta cada zona paso a paso (Siguiente / Atrás / Omitir, o la tecla Esc). Puedes repetirla cuando quieras desde el menú: **Guía de uso** (en el celular, dentro de **Menú**; en PC, en la barra lateral).
 
-El panel principal permite registrar todo sin cambiar de pantalla:
+El Resumen es solo de consulta: registrar movimientos y administrar cuentas se hace en **Movimientos** (ver sección 4). Aquí ves:
 
-- **Registrar movimiento**: elige Entrada o Salida y su tipo. Por defecto, Salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*. Entradas: *sueldo*, *ingreso informal* u *otro ingreso*; un administrador puede agregar, renombrar o desactivar estas opciones (ver sección Administración). Opcionalmente indica la cuenta; si no tienes una, el enlace **Crear cuenta nueva** te lleva al panel **Mis cuentas** (disponible también en Movimientos). Al pagar una deuda, FinWell descuenta el monto adeudado, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento).
-- **Recordatorio de saldos**: al entrar, si aún no tienes cuentas, FinWell te pide registrar con cuánto dinero partes (botón **Agregar cuenta** lleva directo al formulario). Si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, aparece un aviso con las cuentas atrasadas. Puedes cerrarlo con la **X**; vuelve en tu próxima sesión mientras siga pendiente.
-- **Mis cuentas**: crea cuentas (banco, Mercado Pago, efectivo, dólares físicos…) con su moneda y saldo actual. Los movimientos asociados a una cuenta actualizan su saldo. Cada cuenta muestra cuándo confirmaste su saldo por última vez y el enlace **Actualizar saldo** para corregirlo con lo que tienes hoy (FinWell ajusta el saldo inicial y conserva tus movimientos). Eliminar una cuenta borra también sus movimientos.
+- **Recordatorio de saldos**: si aún no tienes cuentas, FinWell te invita a agregar la primera; si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, te avisa. Estos avisos llegan como una **alerta** (con punto rojo y en el número de **Alertas**), no como un recuadro en el Resumen. Sus botones **Agregar cuenta** / **Ir a Mis cuentas** te llevan a Movimientos.
 - **Balance actual**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance.
 - **Neto del mes** y una sola tarjeta de **Entradas | Salidas** con selector **Hoy / Mes**.
 - **Pagos próximos** (monto de la cuota y fecha de vencimiento) y **gráficos** de 7 días y 6 meses; sin movimientos muestran un mensaje en vez de un recuadro vacío.
-- En el celular, el botón verde flotante **+** te lleva al formulario de **Registrar movimiento**.
 
 ## 4. Movimientos
 
-Lista de los últimos movimientos y el panel **Mis cuentas**. El botón **Registrar movimiento** (arriba) abre el formulario en una ventana emergente; al guardar se cierra y la lista se actualiza con el nuevo movimiento.
+En esta página solo ves la lista de movimientos, con tres botones arriba que abren una ventana emergente:
+
+- **Registrar movimiento**: abre el formulario; al guardar se cierra y la lista se actualiza. Si usas **Crear cuenta nueva**, al guardarla vuelves al movimiento con la cuenta nueva seleccionada y los datos que ya ingresaste. Si cancelas, vuelves sin cambiar la cuenta.
+- **Agregar cuenta**: escribe solo un nombre para identificarla, como *Mercado Pago*, *Mi banco* o *Efectivo*. Las cuentas nuevas parten con saldo cero en la moneda principal de FinWell.
+- **Ver cuentas**: muestra tus cuentas con su saldo, **Actualizar saldo** y la papelera.
+
+Debajo, el bloque **Filtrar movimientos** permite buscar por texto (descripción o categoría), tipo (entrada o salida), cuenta (o *Sin cuenta*) y rango de fechas. Los filtros quedan en la dirección de la página; usa **Limpiar filtros** para volver a la lista completa. Sin filtros se muestran los 50 movimientos más recientes.
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
-| Tipo y subtipo | Sí | Ver sección Resumen |
+| Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*; entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento) |
 | Deuda | Solo en pago de deuda | La descripción es opcional en ese caso |
 | Monto | Sí | Mayor a 0 |
 | Cuenta | No | Define el saldo que cambia |
-| Descripción | Según el tipo | Máx. 120 caracteres. Se oculta en tipos que no la necesitan (por defecto, *Sueldo*); en ese caso se guarda el nombre del tipo |
-| Categoría | No | Máx. 40 caracteres |
+| Detalle o descripción | Opcional en ingresos; según la categoría en gastos | Máx. 120 caracteres. Por ejemplo, si la categoría es *Me pagaron una deuda*, en **Detalle** puedes escribir quién te pagó. Si lo dejas vacío o la categoría no lo muestra (por defecto, *Sueldo*), se usa el nombre de la categoría |
 | Fecha | Sí | Por defecto, hoy |
 
 Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo de la cuenta se recalcula, pero una deuda ya pagada no se revierte).
@@ -139,6 +141,10 @@ Lista todas las deudas **vencidas** o que vencen en los **próximos 5 días**, d
 
 También incluye los compromisos personales no saldados y las notas no realizadas con fecha en esa misma ventana. Los registros sin fecha se conservan en **Deudas**, pero no generan alertas.
 
+Arriba aparece el aviso de **saldos** cuando aún no tienes cuentas o alguna lleva más de 3 días sin confirmar su saldo (ya no ocupa espacio en el Resumen). Sus botones llevan a **Mis cuentas**.
+
+**Leídas y no leídas**: cada alerta tiene un punto rojo mientras no la hayas leído. Usa **Marcar como leída** / **Marcar como no leída** en cada una, o **Marcar todas como leídas** arriba. El número rojo de la navegación cuenta solo las no leídas. Una alerta leída vuelve como no leída si cambia su motivo (por ejemplo, al pagar una cuota y moverse el vencimiento).
+
 ## 7. Configuración
 
 En el archivo `.env` de la raíz del proyecto:
@@ -175,7 +181,7 @@ Si el servidor falla al iniciar sesión, la app muestra "No pudimos conectar con
 
 Los administradores ven **Administración** en la barra lateral (en el celular, dentro del **Menú**). Desde ahí pueden:
 
-- **Tipos de ingreso y de gasto**: agregar opciones nuevas (ej. *Comisión de ventas*), renombrarlas, elegir si **piden descripción** al registrar un movimiento, **desactivarlas** (dejan de aparecer en el formulario, pero los movimientos antiguos conservan su nombre) o eliminarlas si ningún movimiento las usa. *Pago de deuda agendada* es una opción del sistema: solo se puede renombrar. Cada tipo debe conservar al menos una opción activa.
+- **Tipos de ingreso y de gasto**: agregar opciones nuevas (ej. *Me pagaron una deuda*), renombrarlas, elegir si los ingresos **muestran un detalle opcional** o si los gastos **piden descripción**, **desactivarlas** (dejan de aparecer en el formulario, pero los movimientos antiguos conservan su nombre) o eliminarlas si ningún movimiento las usa. *Pago de deuda agendada* es una opción del sistema: solo se puede renombrar. Cada tipo debe conservar al menos una opción activa.
 - **Usuarios**: ver quién está registrado y darle o quitarle el rol de administrador (no puedes cambiar tu propio rol).
 
 El primer administrador se crea desde la terminal con `npm run db:make-admin -- correo@ejemplo.com` (el usuario demo del seed ya es administrador).
@@ -192,8 +198,10 @@ El primer administrador se crea desde la terminal con `npm run db:make-admin -- 
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 06-12-2026 | 0.13.0 | El Resumen ya no incluye el formulario de movimientos, Mis cuentas ni el botón flotante **+**: esas acciones viven solo en Movimientos. |
 | 06-12-2026 | 0.12.0 | Panel de **Administración**: tipos de ingreso/gasto configurables (ej. *Sueldo* sin descripción), roles de usuario. |
-| 06-12-2026 | 0.11.0 | Guía de uso interactiva en el Resumen (automática la primera vez y repetible con el botón **Guía de uso**). |
+| 06-12-2026 | 0.12.0 | El aviso de saldos pasó del Resumen a Alertas; las alertas se pueden marcar como leídas / no leídas y el contador cuenta solo las no leídas. |
+| 06-12-2026 | 0.11.0 | Guía de uso interactiva en el Resumen (automática la primera vez y repetible desde el menú, en **Guía de uso**). |
 | 06-12-2026 | 0.10.0 | Resumen más compacto: tarjeta única Entradas/Salidas con selector Hoy/Mes, aviso de saldos con botón y cierre, estado vacío en gráficos y botón flotante para registrar movimientos. |
 | 29-10-2026 | 0.9.0 | Recordatorio al iniciar para registrar el dinero inicial y para actualizar los saldos con más de 3 días sin confirmar, con edición de saldo por cuenta. |
 | 28-10-2026 | 0.8.0 | Compromisos Debo / Me deben con fecha opcional, notas y recordatorios privados, estados saldado/realizada y alertas personales. |

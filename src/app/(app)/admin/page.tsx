@@ -35,7 +35,7 @@ export default async function AdminPage() {
               {subtypes
                 .filter((subtype) => subtype.type === type)
                 .map((subtype) => (
-                  <SubtypeRow key={subtype.id} id={subtype.id} label={subtype.label} requiresDescription={subtype.requiresDescription} active={subtype.active} isSystem={subtype.isSystem} />
+                  <SubtypeRow key={subtype.id} id={subtype.id} type={type} label={subtype.label} requiresDescription={subtype.requiresDescription} active={subtype.active} isSystem={subtype.isSystem} />
                 ))}
             </ul>
             <div className="border-t border-slate-100">

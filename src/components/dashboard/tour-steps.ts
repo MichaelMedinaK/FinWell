@@ -1,5 +1,8 @@
 import { ALERT_WINDOW_DAYS } from '@/domain/debt';
 
+// El menú abre la guía navegando a "/?guia=1".
+export const DASHBOARD_TOUR_PARAM = 'guia';
+
 export interface TourStep {
   title: string;
   body: string;
@@ -18,16 +21,6 @@ export const DASHBOARD_TOUR_STEPS: readonly TourStep[] = [
     body: 'Suma los saldos de tus cuentas en la moneda principal más tus entradas menos tus salidas. Abajo ves el neto del mes.',
   },
   {
-    target: 'accounts',
-    title: 'Mis cuentas',
-    body: 'Registra tu banco, billetera digital o efectivo con lo que tienes hoy. Confirma el saldo cada pocos días para que tu balance siga siendo real.',
-  },
-  {
-    target: 'register',
-    title: 'Registrar movimiento',
-    body: 'Anota cada entrada o salida. Si pagas una deuda agendada, FinWell baja la cuota y mueve el próximo vencimiento.',
-  },
-  {
     target: 'flow-summary',
     title: 'Entradas y salidas',
     body: 'Cambia entre Hoy y Mes para ver cuánto dinero entró y cuánto salió.',
@@ -43,7 +36,7 @@ export const DASHBOARD_TOUR_STEPS: readonly TourStep[] = [
     body: 'Compara tus entradas y salidas de los últimos 7 días y de los últimos 6 meses.',
   },
   {
-    title: 'Sigue con tus deudas',
-    body: 'En la sección Deudas agendas tus deudas, tarjetas y cobros. Puedes repetir esta guía cuando quieras con el botón “Guía de uso”.',
+    title: 'Sigue con el resto de secciones',
+    body: 'En Movimientos registras entradas y salidas y administras tus cuentas; en Deudas agendas tus deudas, tarjetas y cobros. Puedes repetir esta guía cuando quieras desde el menú, en “Guía de uso”.',
   },
 ];

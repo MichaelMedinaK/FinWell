@@ -14,9 +14,13 @@ function describeTransaction(transaction: TransactionRow, subtypes: readonly Tra
   return [subtypeLabel, transaction.account?.name, transaction.category, formatDate(transaction.date)].filter(Boolean).join(' · ');
 }
 
-export function TransactionList({ transactions, subtypes }: { transactions: readonly TransactionRow[]; subtypes: readonly TransactionSubtypeOption[] }) {
+export function TransactionList({ transactions, subtypes, isFiltered = false }: { transactions: readonly TransactionRow[]; subtypes: readonly TransactionSubtypeOption[]; isFiltered?: boolean }) {
   if (transactions.length === 0) {
-    return <EmptyState icon={Receipt} title="Aún no hay movimientos" description="Registra tus entradas y salidas para ver tu resumen financiero." />;
+    return isFiltered ? (
+      <EmptyState icon={Receipt} title="Sin resultados" description="Ningún movimiento coincide con los filtros. Prueba con otros o límpialos." />
+    ) : (
+      <EmptyState icon={Receipt} title="Aún no hay movimientos" description="Registra tus entradas y salidas para ver tu resumen financiero." />
+    );
   }
 
   return (

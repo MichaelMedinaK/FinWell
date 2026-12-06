@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react';
 import { LogoutButton } from '@/components/auth/LogoutButton';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { BrandLogo } from './BrandLogo';
+import { GuideButton } from './GuideButton';
 import { ADMIN_NAV_ITEM, isActivePath, NAV_ITEMS } from './nav-items';
 
 interface MobileHeaderProps {
@@ -87,6 +88,10 @@ export function MobileHeader({ userName, userEmail, isAdmin }: MobileHeaderProps
                 {ADMIN_NAV_ITEM.label}
               </Link>
             )}
+
+            <div className="mt-3 rounded-xl border border-slate-200">
+              <GuideButton onNavigate={closeMenu} />
+            </div>
 
             <div className="mt-3 rounded-xl border border-slate-200">
               <LogoutButton />
