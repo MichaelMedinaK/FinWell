@@ -23,6 +23,8 @@ npm run db:make-admin -- <correo>   # promueve a un usuario existente a administ
 
 Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca rutas/UI, `npm run build`.
 
+Al terminar un cambio, **preguntar al usuario** si quiere hacer commit y push. Si responde que sí, hacer ambos: `git add -A`, commit (mensaje en español, con el trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`) y `git push`. No hacerlos sin que lo confirme.
+
 ## Arquitectura (respetar las capas)
 
 | Capa | Ubicación | Responsabilidad |
