@@ -1,17 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import { calculateDebtLoadPercent, classifyDebtLoad, sumMonthlyInstallments } from '../financial-health';
 
+const REFERENCE_DAY = new Date(Date.UTC(2026, 11, 8));
+const debt = (overrides: Partial<Parameters<typeof sumMonthlyInstallments>[0][number]> = {}) => ({
+  type: 'INSTALLMENT_PURCHASE',
+  totalAmount: 300000,
+  remainingInstallments: 3,
+  dueDate: new Date(Date.UTC(2026, 11, 20)),
+  ...overrides,
+});
+
 describe('sumMonthlyInstallments', () => {
-  it('suma la cuota estimada de cada deuda', () => {
-    const debts = [
-      { totalAmount: 300000, remainingInstallments: 3 },
-      { totalAmount: 50000, remainingInstallments: 1 },
-    ];
-    expect(sumMonthlyInstallments(debts)).toBe(150000);
+  it('suma la cuota estimada de las deudas que vencen en el mes', () => {
+    const debts = [debt(), debt({ type: 'DEBT', totalAmount: 50000, remainingInstallments: 1 })];
+    expect(sumMonthlyInstallments(debts, REFERENCE_DAY)).toBe(150000);
   });
 
   it('devuelve 0 sin deudas', () => {
-    expect(sumMonthlyInstallments([])).toBe(0);
+    expect(sumMonthlyInstallments([], REFERENCE_DAY)).toBe(0);
+  });
+
+  it('una tarjeta que vence el mes próximo suma solo en ese mes', () => {
+    const card = debt({ type: 'CREDIT_CARD', totalAmount: 90000, remainingInstallments: 1, dueDate: new Date(Date.UTC(2027, 0, 10)) });
+    expect(sumMonthlyInstallments([card], REFERENCE_DAY, 0)).toBe(0);
+    expect(sumMonthlyInstallments([card], REFERENCE_DAY, 1)).toBe(90000);
+    expect(sumMonthlyInstallments([card], REFERENCE_DAY, 2)).toBe(0);
+  });
+
+  it('las cuotas restantes ocupan meses consecutivos', () => {
+    const purchase = debt();
+    expect([0, 1, 2, 3].map((offset) => sumMonthlyInstallments([purchase], REFERENCE_DAY, offset))).toEqual([100000, 100000, 100000, 0]);
+  });
+
+  it('un pago vencido sigue pendiente y cuenta en el mes actual', () => {
+    const overdue = debt({ type: 'DEBT', remainingInstallments: 1, dueDate: new Date(Date.UTC(2026, 9, 5)) });
+    expect(sumMonthlyInstallments([overdue], REFERENCE_DAY, 0)).toBe(300000);
+    expect(sumMonthlyInstallments([overdue], REFERENCE_DAY, 1)).toBe(0);
+  });
+
+  it('un pago recurrente cuenta cada mes desde su vencimiento', () => {
+    const rent = debt({ type: 'MONTHLY_RECURRING', totalAmount: 400000, remainingInstallments: 1, dueDate: new Date(Date.UTC(2027, 0, 5)) });
+    expect([0, 1, 5].map((offset) => sumMonthlyInstallments([rent], REFERENCE_DAY, offset))).toEqual([0, 400000, 400000]);
   });
 });
 

@@ -23,6 +23,7 @@ export async function getDashboardData(userId: string, referenceDay: Date = toda
     dailyFlows: buildDailyFlows(transactions, referenceDay, DAILY_CHART_DAYS),
     monthlyFlows: buildMonthlyFlows(transactions, referenceDay, MONTHLY_CHART_MONTHS),
     debtAlerts,
-    monthlyInstallments: sumMonthlyInstallments(installmentSources),
+    monthlyInstallments: sumMonthlyInstallments(installmentSources, referenceDay),
+    nextMonthInstallments: sumMonthlyInstallments(installmentSources, referenceDay, 1),
   };
 }

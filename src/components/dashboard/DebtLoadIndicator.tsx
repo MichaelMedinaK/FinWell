@@ -27,10 +27,11 @@ const LEVEL_PRESENTATION: Record<DebtLoadLevel, { label: string; message: string
 interface DebtLoadIndicatorProps {
   monthlyIncome: number;
   monthlyInstallments: number;
+  nextMonthInstallments: number;
   className?: string;
 }
 
-export function DebtLoadIndicator({ monthlyIncome, monthlyInstallments, className }: DebtLoadIndicatorProps) {
+export function DebtLoadIndicator({ monthlyIncome, monthlyInstallments, nextMonthInstallments, className }: DebtLoadIndicatorProps) {
   const debtLoadPercent = calculateDebtLoadPercent(monthlyInstallments, monthlyIncome) ?? 0;
   const presentation = LEVEL_PRESENTATION[classifyDebtLoad(debtLoadPercent)];
   const roundedPercent = Math.round(debtLoadPercent);
@@ -68,12 +69,19 @@ export function DebtLoadIndicator({ monthlyIncome, monthlyInstallments, classNam
 
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-xs text-slate-500">Pagas en cuotas al mes (aprox.)</dt>
+          <dt className="text-xs text-slate-500">Pagas en cuotas este mes (aprox.)</dt>
           <dd className="font-semibold text-slate-800">{formatCurrency(monthlyInstallments)}</dd>
         </div>
         <div>
           <dt className="text-xs text-slate-500">Tu ingreso mensual</dt>
           <dd className="font-semibold text-slate-800">{formatCurrency(monthlyIncome)}</dd>
+        </div>
+        <div className="col-span-2">
+          <dt className="text-xs text-slate-500">Ya comprometido para el próximo mes (tarjetas y cuotas con vencimiento ese mes)</dt>
+          <dd className="font-semibold text-slate-800">
+            {formatCurrency(nextMonthInstallments)}
+            <span className="ml-2 text-xs font-normal text-slate-500">{Math.round(calculateDebtLoadPercent(nextMonthInstallments, monthlyIncome) ?? 0)}% de tu ingreso</span>
+          </dd>
         </div>
       </dl>
 

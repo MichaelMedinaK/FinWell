@@ -91,7 +91,11 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**, ordenada por fecha límite: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+
+Arriba de la lista hay un resumen: **Deuda total** (lo que has pagado más lo que falta, con una barra y el porcentaje de avance), **Ya pagada** (pagos registrados en **Movimientos** más las deudas marcadas como pagadas) y **Falta por pagar** (el saldo de las deudas pendientes). Los pagos mensuales recurrentes no entran en este resumen. Los botones de **Marcar pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
+
+Las deudas pendientes se ordenan por fecha límite de forma predeterminada. En la tabla, pulsa el encabezado de una columna con flechas para ordenar por ella y vuelve a pulsarlo para invertir el orden. En el celular, elige el criterio y el sentido en **Ordenar por**. Las pagadas permanecen al final.
 
 ### Cobros y compromisos
 
@@ -113,10 +117,11 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 | Tipo | Sí | Deuda (un solo pago), Compra en cuotas, Tarjeta de crédito o **Pago mensual recurrente** (se repite cada mes sin fin: alquiler, luz, agua…) |
 | Monto total | Sí | Mayor a 0. En un pago mensual recurrente se llama **Monto mensual** |
 | Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, mínimo 1. Con Deuda y Pago mensual recurrente el campo no aparece |
-| Fecha límite de pago | Sí | Próximo vencimiento |
+| Fecha límite de pago | Sí | Próximo vencimiento. **El mes de esta fecha define en qué mes cuenta el pago**: una tarjeta con vencimiento el mes próximo se suma a los gastos de ese mes y no a los del actual (el formulario te lo indica al elegir la fecha) |
 
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
 - La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
+- La tarjeta **Carga de deudas** cuenta cada cuota en el mes de su vencimiento: las cuotas restantes ocupan meses consecutivos desde esa fecha, un pago ya vencido cuenta en el mes actual y un pago recurrente cuenta cada mes. Además muestra lo **ya comprometido para el próximo mes** y qué porcentaje de tu ingreso representa.
 - Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas.
 - Si el monto cambia (por ejemplo, sube el alquiler), usa el ícono de lápiz de la fila para **editar** la deuda y cambiar el monto, el vencimiento o las cuotas.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.

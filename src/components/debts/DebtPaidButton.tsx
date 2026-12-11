@@ -1,4 +1,7 @@
+'use client';
+
 import { Check, RotateCcw } from 'lucide-react';
+import { useOptimistic, useTransition } from 'react';
 import { cn } from '@/lib/cn';
 import { setDebtPaidAction } from '@/server/actions/debt-actions';
 
@@ -9,14 +12,25 @@ interface DebtPaidButtonProps {
 }
 
 export function DebtPaidButton({ debtId, isPaid, className }: DebtPaidButtonProps) {
-  const Icon = isPaid ? RotateCcw : Check;
+  const [optimisticPaid, setOptimisticPaid] = useOptimistic(isPaid);
+  const [isPending, startTransition] = useTransition();
+  const Icon = optimisticPaid ? RotateCcw : Check;
+
+  // El cambio se muestra al instante; la página se vuelve a renderizar en segundo plano.
+  function toggle() {
+    const nextPaid = !optimisticPaid;
+    startTransition(async () => {
+      setOptimisticPaid(nextPaid);
+      await setDebtPaidAction(debtId, nextPaid);
+    });
+  }
 
   return (
-    <form action={setDebtPaidAction.bind(null, debtId, !isPaid)} className={className}>
-      <button type="submit" className="btn-secondary w-full whitespace-nowrap px-3 py-2">
+    <div className={className}>
+      <button type="button" onClick={toggle} disabled={isPending} className={cn('btn-secondary w-full whitespace-nowrap px-3 py-2', isPending && 'opacity-60')}>
         <Icon className="h-4 w-4" aria-hidden />
-        {isPaid ? 'Volver a pendiente' : 'Marcar pagada'}
+        {optimisticPaid ? 'Volver a pendiente' : 'Marcar pagada'}
       </button>
-    </form>
+    </div>
   );
 }

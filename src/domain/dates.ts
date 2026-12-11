@@ -50,6 +50,11 @@ export function addMonths(date: Date, months: number): Date {
   return new Date(Date.UTC(firstOfTargetMonth.getUTCFullYear(), firstOfTargetMonth.getUTCMonth(), Math.min(date.getUTCDate(), lastDayOfTargetMonth)));
 }
 
+// Diferencia en meses calendario (sin importar el día): de ene-31 a feb-01 es 1.
+export function monthsBetween(from: Date, to: Date): number {
+  return (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + (to.getUTCMonth() - from.getUTCMonth());
+}
+
 export function fullYearsBetween(from: Date, to: Date): number {
   const years = to.getUTCFullYear() - from.getUTCFullYear();
   const hasReachedAnniversary =

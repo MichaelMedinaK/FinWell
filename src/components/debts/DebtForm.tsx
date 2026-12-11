@@ -2,10 +2,11 @@
 
 import { Loader2, Plus, Save } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
-import { toDateKey } from '@/domain/dates';
+import { monthsBetween, parseDateOnly, toDateKey, today } from '@/domain/dates';
 import { DEBT_TYPE_LABELS, DEBT_TYPES, isDebtType, isRecurringDebt, usesInstallments, type DebtRecord, type DebtType } from '@/domain/debt';
 import { FIXED_DEBT_CONCEPTS, isNewCustomConcept, normalizeConceptName } from '@/domain/debt-concept';
 import { cn } from '@/lib/cn';
+import { formatMonthYear } from '@/lib/format';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { createDebtAction, updateDebtAction } from '@/server/actions/debt-actions';
 import { FormField } from '@/components/ui/FormField';
@@ -13,6 +14,15 @@ import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
 
 export type EditableDebt = Pick<DebtRecord, 'id' | 'name' | 'type' | 'totalAmount' | 'remainingInstallments' | 'dueDate'>;
+
+// El mes del vencimiento define en qué mes cuenta el pago (ver sumMonthlyInstallments).
+function describeDueMonth(dueDate: Date): string {
+  const monthsAhead = monthsBetween(today(), dueDate);
+  const monthName = formatMonthYear(dueDate);
+  if (monthsAhead <= 0) return `Cuenta en los gastos de este mes (${monthName}).`;
+  if (monthsAhead === 1) return `Cuenta en los gastos del próximo mes (${monthName}).`;
+  return `Cuenta en los gastos de ${monthName}.`;
+}
 
 interface DebtFormProps {
   customConcepts: readonly string[];
@@ -29,7 +39,9 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   const [type, setType] = useState<DebtType>(debt && isDebtType(debt.type) ? debt.type : 'DEBT');
   const hasInstallments = usesInstallments(type);
   const isRecurring = isRecurringDebt(type);
-
+  const [dueDate, setDueDate] = useState(debt ? toDateKey(debt.dueDate) : '');
+  const parsedDueDate = parseDateOnly(dueDate);
+  const dueMonthHint = parsedDueDate ? describeDueMonth(parsedDueDate) : undefined;
   useEffect(() => {
     if (state.status === 'success') onSaved?.();
   }, [state, onSaved]);
@@ -102,8 +114,8 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
         )}
       </div>
 
-      <FormField label={isRecurring ? 'Próximo vencimiento' : 'Fecha límite de pago'} htmlFor="dueDate" error={errors.dueDate}>
-        <input id="dueDate" name="dueDate" type="date" className="form-input" required defaultValue={debt ? toDateKey(debt.dueDate) : undefined} aria-invalid={Boolean(errors.dueDate)} />
+      <FormField label={isRecurring ? 'Próximo vencimiento' : 'Fecha límite de pago'} htmlFor="dueDate" error={errors.dueDate} hint={dueMonthHint}>
+        <input id="dueDate" name="dueDate" type="date" className="form-input" required value={dueDate} onChange={(event) => setDueDate(event.target.value)} aria-invalid={Boolean(errors.dueDate)} />
       </FormField>
 
       <FormStatusMessage state={state} />

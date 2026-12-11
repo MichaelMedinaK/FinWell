@@ -1,5 +1,10 @@
-import type { DebtWithDueInfo } from '@/domain/debt';
+'use client';
+
+import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { useState } from 'react';
+import { sortDebts, type DebtSort, type DebtSortKey, type DebtWithDueInfo } from '@/domain/debt';
 import { cn } from '@/lib/cn';
+import { APP_LOCALE } from '@/lib/config';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { deleteDebtAction } from '@/server/actions/debt-actions';
 import { DeleteButton } from '@/components/ui/DeleteButton';
@@ -8,7 +13,28 @@ import { DebtPaidButton } from './DebtPaidButton';
 import { accentFor, DebtIdentity, DebtStatus, describeInstallmentAmount, describeInstallments } from './debt-presentation';
 import { EditDebtButton } from './EditDebtButton';
 
-const HEADER_CELL = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500';
+const SORT_COLUMNS: readonly {
+  key: DebtSortKey;
+  label: string;
+  orderLabels: readonly [string, string];
+  alignRight?: boolean;
+}[] = [
+  { key: 'name', label: 'Deuda', orderLabels: ['A–Z', 'Z–A'] },
+  { key: 'totalAmount', label: 'Monto total', orderLabels: ['menor primero', 'mayor primero'], alignRight: true },
+  { key: 'remainingInstallments', label: 'Cuotas', orderLabels: ['menos primero', 'más primero'], alignRight: true },
+  { key: 'installmentAmount', label: 'Cuota aprox.', orderLabels: ['menor primero', 'mayor primero'], alignRight: true },
+  { key: 'dueDate', label: 'Vence', orderLabels: ['fecha más temprana', 'fecha más tardía'] },
+  { key: 'status', label: 'Estado', orderLabels: ['más urgente primero', 'menos urgente primero'] },
+];
+
+const SORT_OPTIONS = SORT_COLUMNS.flatMap(({ key, label, orderLabels }) =>
+  (['ascending', 'descending'] as const).map((direction, index) => ({
+    key,
+    direction,
+    value: `${key}-${direction}`,
+    label: `${label}: ${orderLabels[index]}`,
+  })),
+);
 
 interface DebtTableProps {
   debts: readonly DebtWithDueInfo[];
@@ -27,21 +53,40 @@ function DebtCardList({ debts, customConcepts }: DebtTableProps) {
   );
 }
 
-function DebtDesktopTable({ debts, customConcepts }: DebtTableProps) {
+interface DebtDesktopTableProps extends DebtTableProps {
+  sort: DebtSort;
+  onSort: (key: DebtSortKey) => void;
+}
+
+function DebtDesktopTable({ debts, customConcepts, sort, onSort }: DebtDesktopTableProps) {
   return (
     <div className="card hidden overflow-hidden !p-0 md:block">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">Deudas ordenadas por fecha límite</caption>
+          <caption className="sr-only">Deudas. Usa los encabezados para ordenar las pendientes; las pagadas quedan al final.</caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-left">
             <tr>
-              <th scope="col" className={HEADER_CELL}>Deuda</th>
-              <th scope="col" className={cn(HEADER_CELL, 'text-right')}>Monto total</th>
-              <th scope="col" className={cn(HEADER_CELL, 'text-right')}>Cuotas</th>
-              <th scope="col" className={cn(HEADER_CELL, 'text-right')}>Cuota aprox.</th>
-              <th scope="col" className={HEADER_CELL}>Vence</th>
-              <th scope="col" className={HEADER_CELL}>Estado</th>
-              <th scope="col" className={HEADER_CELL}>
+              {SORT_COLUMNS.map(({ key, label, alignRight }) => {
+                const direction = sort.key === key ? sort.direction : undefined;
+                const SortIcon = direction === 'ascending' ? ArrowUp : direction === 'descending' ? ArrowDown : ChevronsUpDown;
+                return (
+                  <th key={key} scope="col" aria-sort={direction}>
+                    <button
+                      type="button"
+                      onClick={() => onSort(key)}
+                      className={cn(
+                        'flex w-full items-center gap-1 whitespace-nowrap px-3 py-2.5 text-xs font-semibold uppercase tracking-wide transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-500',
+                        alignRight && 'justify-end',
+                        direction ? 'text-slate-900' : 'text-slate-600',
+                      )}
+                    >
+                      {label}
+                      <SortIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    </button>
+                  </th>
+                );
+              })}
+              <th scope="col">
                 <span className="sr-only">Acciones</span>
               </th>
             </tr>
@@ -79,11 +124,34 @@ function DebtDesktopTable({ debts, customConcepts }: DebtTableProps) {
   );
 }
 
-export function DebtTable(props: DebtTableProps) {
+export function DebtTable({ debts, customConcepts }: DebtTableProps) {
+  const [sort, setSort] = useState<DebtSort>({ key: 'dueDate', direction: 'ascending' });
+  const sortedDebts = sortDebts(debts, sort, APP_LOCALE);
+
+  function changeSort(key: DebtSortKey) {
+    setSort((current) => ({
+      key,
+      direction: current.key === key && current.direction === 'ascending' ? 'descending' : 'ascending',
+    }));
+  }
+
   return (
     <>
-      <DebtCardList {...props} />
-      <DebtDesktopTable {...props} />
+      <label className="block space-y-1 text-sm font-medium text-slate-700 md:hidden">
+        <span>Ordenar por</span>
+        <select
+          className="form-input"
+          value={`${sort.key}-${sort.direction}`}
+          onChange={(event) => {
+            const option = SORT_OPTIONS[event.currentTarget.selectedIndex];
+            if (option) setSort(option);
+          }}
+        >
+          {SORT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <DebtCardList debts={sortedDebts} customConcepts={customConcepts} />
+      <DebtDesktopTable debts={sortedDebts} customConcepts={customConcepts} sort={sort} onSort={changeSort} />
     </>
   );
 }

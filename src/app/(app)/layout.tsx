@@ -3,12 +3,17 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { isAdminRole } from '@/domain/user-role';
-import { requireCompleteUser } from '@/server/auth/session';
+import { getSessionUserId, requireCompleteUser } from '@/server/auth/session';
 import { getNotifications } from '@/server/services/notification-service';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const user = await requireCompleteUser();
-  const { unreadCount: alertCount } = await getNotifications(user.id);
+  // El id sale del JWT (sin consultar la base), así avisos y usuario se cargan en paralelo.
+  const sessionUserId = await getSessionUserId();
+  const [user, notifications] = await Promise.all([
+    requireCompleteUser(),
+    sessionUserId ? getNotifications(sessionUserId) : null,
+  ]);
+  const alertCount = notifications?.unreadCount ?? 0;
   const displayName = user.name ?? user.email;
   const isAdmin = isAdminRole(user.role);
 

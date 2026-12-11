@@ -10,7 +10,7 @@ import { getDashboardData } from '@/server/services/dashboard-service';
 
 export default async function DashboardPage() {
   const user = await requireCompleteUser();
-  const { balance, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments } = await getDashboardData(user.id);
+  const { balance, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments, nextMonthInstallments } = await getDashboardData(user.id);
 
   return (
     <div className="space-y-6">
@@ -27,7 +27,7 @@ export default async function DashboardPage() {
       <AlertsPanel alerts={debtAlerts} showViewAllLink />
 
       {user.monthlyIncome !== null && (
-        <DebtLoadIndicator monthlyIncome={user.monthlyIncome} monthlyInstallments={monthlyInstallments} />
+        <DebtLoadIndicator monthlyIncome={user.monthlyIncome} monthlyInstallments={monthlyInstallments} nextMonthInstallments={nextMonthInstallments} />
       )}
 
       <div data-tour="charts" className="grid gap-6 lg:grid-cols-2">

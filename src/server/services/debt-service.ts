@@ -2,6 +2,7 @@
 import { addDays, today } from '@/domain/dates';
 import { ALERT_WINDOW_DAYS, estimateInstallmentAmount, selectDebtsNeedingAttention, withDueInfo } from '@/domain/debt';
 import { isNewCustomConcept } from '@/domain/debt-concept';
+import { DEBT_PAYMENT_SUBTYPE } from '@/domain/transaction';
 import type { DebtInput } from '@/lib/validation/debt-input';
 
 export async function listDebtsWithDueInfo(userId: string, referenceDay: Date = today()) {
@@ -22,8 +23,17 @@ export async function listDebtPaymentOptions(userId: string) {
   return debts.map((debt) => ({ id: debt.id, name: debt.name, installmentAmount: estimateInstallmentAmount(debt) }));
 }
 
+// Pagos ya registrados contra deudas con saldo (los recurrentes no cuentan como saldo).
+export async function sumDebtPayments(userId: string): Promise<number> {
+  const result = await prisma.transaction.aggregate({
+    where: { userId, subtype: DEBT_PAYMENT_SUBTYPE, debt: { is: { type: { not: 'MONTHLY_RECURRING' } } } },
+    _sum: { amount: true },
+  });
+  return result._sum.amount ?? 0;
+}
+
 export function listInstallmentSources(userId: string) {
-  return prisma.debt.findMany({ where: { userId, paidAt: null }, select: { totalAmount: true, remainingInstallments: true } });
+  return prisma.debt.findMany({ where: { userId, paidAt: null }, select: { type: true, totalAmount: true, remainingInstallments: true, dueDate: true } });
 }
 
 export async function listCustomDebtConcepts(userId: string): Promise<string[]> {

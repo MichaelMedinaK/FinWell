@@ -4,6 +4,7 @@ const percentFormatter = new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigi
 const fullDateFormatter = new Intl.DateTimeFormat(APP_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const weekdayFormatter = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'short', timeZone: 'UTC' });
 const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'short', timeZone: 'UTC' });
+const monthYearFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
@@ -36,4 +37,8 @@ export function formatWeekday(date: Date): string {
 
 export function formatMonth(date: Date): string {
   return monthFormatter.format(date).replace('.', '');
+}
+
+export function formatMonthYear(date: Date): string {
+  return monthYearFormatter.format(date);
 }
