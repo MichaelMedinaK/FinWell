@@ -18,6 +18,10 @@ export function personalNoteNotificationKey(id: string): string {
   return `personal-note:${id}`;
 }
 
+export function friendRequestNotificationKey(friendshipId: string): string {
+  return `friend-request:${friendshipId}`;
+}
+
 export function balanceReminderNotificationKey(reminder: BalanceReminder): string {
   if (reminder.kind === 'NO_ACCOUNTS') return 'balance:no-accounts';
   const accountIds = reminder.accounts.map((account) => account.id).sort();

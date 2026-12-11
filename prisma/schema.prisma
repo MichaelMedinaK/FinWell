@@ -46,6 +46,68 @@ model User {
   personalNotes PersonalNote[]
   debtConcepts  DebtConcept[]
   notificationReads NotificationRead[]
+  friendshipsSent     Friendship[]       @relation("FriendshipRequester")
+  friendshipsReceived Friendship[]       @relation("FriendshipAddressee")
+  sharedExpensesPaid  SharedExpense[]    @relation("SharedExpensePayer")
+  sharedExpensesCreated SharedExpense[]  @relation("SharedExpenseCreator")
+  settlementsMade     SharedSettlement[] @relation("SettlementPayer")
+  settlementsReceived SharedSettlement[] @relation("SettlementReceiver")
+}
+
+// Vínculo entre dos usuarios ("amigos"): una solicitud PENDING pasa a ACCEPTED cuando la otra persona la acepta
+// (rechazarla la elimina). Cada lado decide aparte si comparte su resumen (saldo y deuda total, solo lectura).
+// Un par de usuarios tiene como máximo una fila, sin importar quién la envió (se valida en el servicio).
+model Friendship {
+  id                     String   @id @default(cuid())
+  requesterId            String
+  addresseeId            String
+  status                 String   @default("PENDING") // PENDING | ACCEPTED
+  requesterSharesSummary Boolean  @default(false)
+  addresseeSharesSummary Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  respondedAt            DateTime?
+  requester              User     @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee              User     @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  sharedExpenses         SharedExpense[]
+  settlements            SharedSettlement[]
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+}
+
+// Gasto en común entre los dos miembros de una Friendship. `owedAmount` es la parte del gasto que le toca
+// a quien NO pagó (es lo que le debe a `paidById`). No afecta los movimientos ni el balance de ninguno.
+model SharedExpense {
+  id           String     @id @default(cuid())
+  friendshipId String
+  createdById  String
+  paidById     String
+  description  String
+  amount       Float
+  owedAmount   Float
+  date         DateTime
+  createdAt    DateTime   @default(now())
+  friendship   Friendship @relation(fields: [friendshipId], references: [id], onDelete: Cascade)
+  createdBy    User       @relation("SharedExpenseCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  paidBy       User       @relation("SharedExpensePayer", fields: [paidById], references: [id], onDelete: Cascade)
+
+  @@index([friendshipId, date])
+}
+
+// Pago entre los dos miembros para saldar lo que se deben por gastos en común (`fromUserId` le pagó a `toUserId`).
+model SharedSettlement {
+  id           String     @id @default(cuid())
+  friendshipId String
+  fromUserId   String
+  toUserId     String
+  amount       Float
+  date         DateTime
+  createdAt    DateTime   @default(now())
+  friendship   Friendship @relation(fields: [friendshipId], references: [id], onDelete: Cascade)
+  from         User       @relation("SettlementPayer", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to           User       @relation("SettlementReceiver", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([friendshipId, date])
 }
 
 // Conceptos de deuda creados por el usuario; solo él los ve. El catálogo fijo vive en src/domain/debt-concept.ts.

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Bell, CreditCard, LayoutDashboard, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Bell, CreditCard, LayoutDashboard, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -34,6 +34,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     description: 'Cuotas, tarjetas y notas personales',
     icon: CreditCard,
     iconClassName: 'bg-amber-100 text-amber-700',
+  },
+  {
+    href: '/amigos',
+    label: 'Amigos',
+    shortLabel: 'Amigos',
+    description: 'Resumen compartido y gastos en común',
+    icon: Users,
+    iconClassName: 'bg-teal-100 text-teal-700',
   },
   {
     href: '/alertas',

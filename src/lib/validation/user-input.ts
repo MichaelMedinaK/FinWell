@@ -50,7 +50,7 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-function validateEmail(email: string): string | undefined {
+export function validateEmail(email: string): string | undefined {
   if (email === '') return 'Ingresa tu correo.';
   if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) return 'Ingresa un correo válido.';
   return undefined;

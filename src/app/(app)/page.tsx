@@ -10,7 +10,7 @@ import { getDashboardData } from '@/server/services/dashboard-service';
 
 export default async function DashboardPage() {
   const user = await requireCompleteUser();
-  const { balance, outstandingDebt, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments, nextMonthInstallments } = await getDashboardData(user.id);
+  const { balance, accounts, summary, dailyFlows, monthlyFlows, debtAlerts, monthlyInstallments, nextMonthInstallments } = await getDashboardData(user.id);
 
   return (
     <div className="space-y-6">
@@ -18,9 +18,9 @@ export default async function DashboardPage() {
       <DashboardTour userId={user.id} />
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <BalanceCard balance={balance} outstandingDebt={outstandingDebt} monthNet={summary.month.net} />
+        <BalanceCard accounts={accounts} balance={balance} monthDebts={monthlyInstallments} />
         <div className="xl:col-span-2">
-          <FlowSummaryCard today={summary.today} month={summary.month} />
+          <FlowSummaryCard income={summary.month.income} expense={summary.month.expense} />
         </div>
       </div>
 

@@ -17,13 +17,13 @@ export const DASHBOARD_TOUR_STEPS: readonly TourStep[] = [
   },
   {
     target: 'balance',
-    title: 'Tu dinero a favor',
-    body: 'Suma los saldos de tus cuentas en la moneda principal más tus entradas menos tus salidas. Abajo ves cuánto falta por pagar de tus deudas y cuánto te falta conseguir (o te sobra) para cubrirlas, además del neto del mes.',
+    title: 'Tu dinero',
+    body: 'Muestra el dinero total en la moneda principal y lo que tienes en cada cuenta. Abajo ves las deudas que vencen este mes y cuánto te falta conseguir para pagarlas (o cuánto te sobra).',
   },
   {
     target: 'flow-summary',
     title: 'Entradas y salidas',
-    body: 'Cambia entre Hoy y Mes para ver cuánto dinero entró y cuánto salió.',
+    body: 'Cuánto dinero entró y cuánto salió en el mes actual.',
   },
   {
     target: 'alerts',

@@ -1,7 +1,7 @@
 # Guía de uso · FinWell
 
 > Documento vivo: actualízalo cada vez que se agregue o cambie una funcionalidad.
-> Última actualización: 28-10-2026 · Versión 0.8.0
+> Última actualización: 11-12-2026 · Versión 0.14.0
 
 ## 1. Primeros pasos
 
@@ -46,8 +46,8 @@ Luego, en el navegador, elige **"Instalar aplicación"** (PC) o **"Agregar a pan
 
 | Dispositivo | Menú |
 |-------------|------|
-| Celular | Arriba a la izquierda, el logo y el título de la página; a la derecha, el botón **Menú** (despliega el cambio de tema, tu perfil, **Guía de uso** y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Alertas |
-| PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas · Alertas |
+| Celular | Arriba a la izquierda, el logo y el título de la página; a la derecha, el botón **Menú** (despliega el cambio de tema, tu perfil, **Guía de uso** y cerrar sesión). Abajo, la barra: Inicio · Movimientos · Deudas · Amigos · Alertas |
+| PC / tablet | Barra lateral izquierda: Resumen · Movimientos · Deudas · Amigos · Alertas |
 
 El logo de FinWell, visible en todas las pantallas (menú, acceso y bienvenida), siempre te lleva al inicio.
 
@@ -64,8 +64,8 @@ La primera vez que entras al Resumen, FinWell te muestra una **guía interactiva
 El Resumen es solo de consulta: registrar movimientos y administrar cuentas se hace en **Movimientos** (ver sección 4). Aquí ves:
 
 - **Recordatorio de saldos**: si aún no tienes cuentas, FinWell te invita a agregar la primera; si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, te avisa. Estos avisos llegan como una **alerta** (con punto rojo y en el número de **Alertas**), no como un recuadro en el Resumen. Sus botones **Agregar cuenta** / **Ir a Mis cuentas** te llevan a Movimientos.
-- **Dinero a favor**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance. Debajo ves **Falta por pagar** (saldo pendiente de tus deudas, sin contar los pagos mensuales recurrentes) y **Te falta conseguir** (lo que necesitas para cubrirlas) o **Te sobra tras pagar todo**.
-- **Neto del mes** y una sola tarjeta de **Entradas | Salidas** con selector **Hoy / Mes**.
+- **Dinero que tengo**: el total en la moneda principal (saldos iniciales de tus cuentas más entradas menos salidas) y, debajo, el saldo de **cada cuenta** (las de otra moneda, ej. USD, se muestran en su propia moneda y no suman al total). Luego van las **Deudas del mes** (solo lo que vence en el mes en curso) y **Falta por conseguir**: lo que te falta para pagarlas; si te alcanza, muestra en cambio **Te sobra tras pagar el mes**.
+- Una sola tarjeta de **Entradas y salidas del mes**.
 - **Pagos próximos** (monto de la cuota y fecha de vencimiento) y **gráficos** de 7 días y 6 meses; sin movimientos muestran un mensaje en vez de un recuadro vacío.
 
 ## 4. Movimientos
@@ -158,7 +158,19 @@ Arriba aparece el aviso de **saldos** cuando aún no tienes cuentas o alguna lle
 
 **Leídas y no leídas**: cada alerta tiene un punto rojo mientras no la hayas leído. Usa **Marcar como leída** / **Marcar como no leída** en cada una, o **Marcar todas como leídas** arriba. El número rojo de la navegación cuenta solo las no leídas. Una alerta leída vuelve como no leída si cambia su motivo (por ejemplo, al pagar una cuota y moverse el vencimiento).
 
-## 7. Configuración
+Las **solicitudes de amistad** recibidas también aparecen aquí (ver sección 7).
+
+## 7. Amigos (compartir resumen y gastos en común)
+
+Pensado para una pareja o familia: cada persona mantiene su propia cuenta y sus datos privados, y se conectan desde **Amigos**.
+
+1. **Conectar**: en **Amigos** escribe el correo de la otra persona y pulsa **Enviar solicitud**. Ella la ve en **Alertas** y en **Amigos**, y puede **Aceptar** o **Rechazar**. Por privacidad, el aviso al enviar es el mismo exista o no una cuenta con ese correo. Puedes cancelar una solicitud enviada.
+2. **Compartir tu resumen (solo lectura)**: dentro de la conexión, el interruptor **Compartir mi resumen** (apagado por defecto) permite que la otra persona vea **solo cuánto dinero tienes y cuánto debes en total** (moneda principal; sin movimientos, cuentas ni detalle de deudas). Cada uno decide por separado; puedes dejar de compartir cuando quieras.
+3. **Gastos en común**: **Nuevo gasto en común** registra descripción, monto total, fecha, **quién pagó** y **tu parte** (vacía = mitad y mitad). FinWell calcula en **Cuentas en común** quién le debe a quién y cuánto. Estos gastos no afectan tu balance ni tu carga de deudas.
+4. **Pagos entre ustedes**: **Registrar un pago entre ustedes** (*Le pagué* / *Me pagó*) descuenta lo pagado de la deuda en común.
+5. Ambos pueden agregar gastos y pagos. Un gasto solo lo borra quien lo registró; un pago, cualquiera de los dos. **Terminar conexión** (papelera) borra también los gastos y pagos en común.
+
+## 8. Configuración
 
 En el archivo `.env` de la raíz del proyecto:
 
@@ -190,7 +202,7 @@ Reinicia `npm run dev` después de cambiarlas. Sin las variables de Gmail, en de
 
 Si el servidor falla al iniciar sesión, la app muestra "No pudimos conectar con el servidor". Los errores de ingreso son explícitos: "No existe una cuenta con este correo" (bajo Correo), "La clave es incorrecta" (bajo Clave) o "Esta cuenta se creó con Google" si nunca definió una clave. En los campos de clave, el ojo permite ver lo que escribes.
 
-## 8. Administración (solo administradores)
+## 9. Administración (solo administradores)
 
 Los administradores ven **Administración** en la barra lateral (en el celular, dentro del **Menú**). Desde ahí pueden:
 
@@ -199,18 +211,21 @@ Los administradores ven **Administración** en la barra lateral (en el celular, 
 
 El primer administrador se crea desde la terminal con `npm run db:make-admin -- correo@ejemplo.com` (el usuario demo del seed ya es administrador).
 
-## 9. Limitaciones conocidas y próximas mejoras
+## 10. Limitaciones conocidas y próximas mejoras
 
+- No hay chat entre conexiones (ni avisos de gastos en común nuevos); la conexión es de a dos personas por vínculo.
+- Los gastos en común se dividen entre dos (sin grupos de más personas).
 - No hay edición de movimientos (solo crear y eliminar).
 - Las alertas se ven dentro de la app; no hay notificaciones push.
 - En local, los datos viven en el volumen Docker `finwell-db-data`; en producción, en Supabase.
 - Aún no hay verificación de correo.
 - Sin conexión, la app no muestra datos (por privacidad no se guardan páginas en el dispositivo).
 
-## 10. Historial de cambios
+## 11. Historial de cambios
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 11-12-2026 | 0.14.0 | Sección **Amigos**: solicitudes de conexión, resumen compartido de solo lectura (dinero y deuda total) y gastos en común con pagos entre ustedes. |
 | 06-12-2026 | 0.13.0 | El Resumen ya no incluye el formulario de movimientos, Mis cuentas ni el botón flotante **+**: esas acciones viven solo en Movimientos. |
 | 06-12-2026 | 0.12.0 | Panel de **Administración**: tipos de ingreso/gasto configurables (ej. *Sueldo* sin descripción), roles de usuario. |
 | 06-12-2026 | 0.12.0 | El aviso de saldos pasó del Resumen a Alertas; las alertas se pueden marcar como leídas / no leídas y el contador cuenta solo las no leídas. |

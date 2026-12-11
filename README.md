@@ -93,6 +93,7 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 - **Deudas**: botones **Ingresar deuda** / **Ingresar cobro**, tabla ordenada por fecha límite, tipos Deuda / Compra en cuotas / Tarjeta de crédito (las cuotas solo aplican a los dos últimos), conceptos precargados y propios, y marcar como pagada.
 - **Cobros y notas**: dinero que te deben y recordatorios privados, con avisos en Alertas.
 - **Alertas**: deudas que vencen en los próximos 5 días (y las ya vencidas), con marca leída / no leída y contador de no leídas en la navegación.
+- **Amigos**: conexión por solicitud (se acepta en la app), resumen compartido de solo lectura (dinero y deuda total, solo si cada persona lo activa) y gastos en común con cálculo de quién le debe a quién.
 - **PWA**: manifest instalable y service worker (activo en `npm run build && npm start`). Solo cachea recursos estáticos; las páginas con datos privados no se guardan en el dispositivo.
 
 ## Documentación
@@ -106,7 +107,7 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 prisma/                 Esquema, migraciones y seed
 public/                 Íconos y service worker
 src/
-  app/(app)/            Rutas privadas: /, /movimientos, /deudas, /alertas
+  app/(app)/            Rutas privadas: /, /movimientos, /deudas, /amigos, /alertas
   app/(auth)/           Rutas públicas: /login, /registro, /completar-perfil
   app/bienvenida/       Onboarding inicial (ingreso y deudas)
   auth.ts               Configuración de Auth.js (credenciales + Google)

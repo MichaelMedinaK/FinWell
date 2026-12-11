@@ -65,6 +65,13 @@ Antes de dar un cambio por terminado: `npm run typecheck`, `npm test` y, si toca
 - Cobros y compromisos (`PersonalDebt`) y notas (`PersonalNote`): no afectan el balance ni la carga de deudas. El botón **Ingresar cobro** crea siempre `direction = 'RECEIVABLE'` (no se pregunta "Debo / Me deben"); `PAYABLE` queda solo por registros antiguos. Aparecen en Alertas desde 5 días antes y mientras estén pendientes.
 - Parte superior de la página: [DebtActions.tsx](src/components/debts/DebtActions.tsx) con dos botones compactos (**Ingresar deuda**, **Ingresar cobro**) que despliegan su formulario; el título "Deudas" va en el encabezado (en móvil, solo `sr-only` en la página).
 
+## Amigos: resumen compartido y gastos en común (`/amigos`)
+
+- `Friendship` (`requesterId`/`addresseeId`, `status` `PENDING | ACCEPTED`) une a dos usuarios; aceptar es obligatorio y rechazar la elimina. Un par tiene una sola fila (se valida en `sendFriendRequest`, que responde igual exista o no el correo). Helpers puros en [friendship.ts](src/domain/friendship.ts).
+- Cada lado decide si comparte su resumen (`requesterSharesSummary` / `addresseeSharesSummary`, apagado por defecto). `getSharedSummary` ([friendship-service.ts](src/server/services/friendship-service.ts)) expone **solo** saldo (moneda principal) y deuda total pendiente: nunca movimientos, cuentas ni detalle. Solo se llama tras `findAcceptedFriendship` y `friendSharesSummary`.
+- Gastos en común (`SharedExpense`, `SharedSettlement`; [shared-expense.ts](src/domain/shared-expense.ts)): `owedAmount` es lo que le toca a quien no pagó; `computeSharedBalance` suma gastos y liquidaciones. No afectan el balance ni la carga de deudas. Todo acceso pasa por `findAcceptedFriendship(userId, id)` (la pertenencia a la amistad es el filtro de usuario).
+- Las solicitudes recibidas son una notificación más (`friendRequestNotificationKey` en `notification.ts`).
+
 ## Navegación y marca
 
 - [BrandLogo.tsx](src/components/layout/BrandLogo.tsx) es siempre un enlace a `/` (sidebar, encabezado móvil, acceso y bienvenida); usarlo en cualquier vista nueva en lugar de duplicar el logo.

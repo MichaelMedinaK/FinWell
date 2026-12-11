@@ -14,7 +14,7 @@ export function BottomNav({ alertCount }: { alertCount: number }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       aria-label="Navegación principal"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
           const isActive = isActivePath(pathname, item.href);
           const Icon = item.icon;
