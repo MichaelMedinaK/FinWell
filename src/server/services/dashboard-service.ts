@@ -1,4 +1,5 @@
 import { startOfMonthOffset, today } from '@/domain/dates';
+import { sumOutstandingDebt } from '@/domain/debt';
 import { sumMonthlyInstallments } from '@/domain/financial-health';
 import { buildDailyFlows, buildMonthlyFlows, summarizePeriod } from '@/domain/transaction';
 import { listDebtAlerts, listInstallmentSources } from './debt-service';
@@ -19,6 +20,7 @@ export async function getDashboardData(userId: string, referenceDay: Date = toda
 
   return {
     balance,
+    outstandingDebt: sumOutstandingDebt(installmentSources),
     summary: summarizePeriod(transactions, referenceDay),
     dailyFlows: buildDailyFlows(transactions, referenceDay, DAILY_CHART_DAYS),
     monthlyFlows: buildMonthlyFlows(transactions, referenceDay, MONTHLY_CHART_MONTHS),

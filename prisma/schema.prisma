@@ -95,6 +95,7 @@ model PersonalDebt {
   direction String
   reference String
   amount    Float
+  paidAmount Float   @default(0)
   dueDate   DateTime?
   notes     String?
   settled   Boolean  @default(false)

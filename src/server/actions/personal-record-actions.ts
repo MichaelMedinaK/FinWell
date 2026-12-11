@@ -2,12 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/form-state';
-import { parsePersonalDebtInput, parsePersonalNoteInput } from '@/lib/validation/personal-record-input';
+import { parsePersonalDebtInput, parsePersonalDebtPaymentInput, parsePersonalNoteInput } from '@/lib/validation/personal-record-input';
 import { requireUserId } from '@/server/auth/session';
 import { isPersistenceError, PERSISTENCE_ERROR_MESSAGE } from '@/server/persistence-errors';
 import {
   createPersonalDebt, createPersonalNote, deletePersonalDebt, deletePersonalNote,
-  setPersonalDebtSettled, setPersonalNoteCompleted,
+  PersonalDebtPaymentError, registerPersonalDebtPayment, setPersonalDebtSettled, setPersonalNoteCompleted,
 } from '@/server/services/personal-record-service';
 
 export async function createPersonalDebtAction(_previous: FormState, formData: FormData): Promise<FormState> {
@@ -36,6 +36,21 @@ export async function createPersonalNoteAction(_previous: FormState, formData: F
   }
   revalidatePath('/', 'layout');
   return { status: 'success', message: 'Nota guardada.' };
+}
+
+export async function registerPersonalDebtPaymentAction(id: string, _previous: FormState, formData: FormData): Promise<FormState> {
+  const userId = await requireUserId();
+  const result = parsePersonalDebtPaymentInput(Object.fromEntries(formData));
+  if (!result.success) return { status: 'error', message: 'Revisa los campos marcados.', errors: result.errors };
+  try {
+    await registerPersonalDebtPayment(userId, id, result.data.amount);
+  } catch (error) {
+    if (error instanceof PersonalDebtPaymentError) return { status: 'error', message: error.message, errors: { amount: error.message } };
+    if (isPersistenceError(error)) return { status: 'error', message: PERSISTENCE_ERROR_MESSAGE };
+    throw error;
+  }
+  revalidatePath('/', 'layout');
+  return { status: 'success', message: 'Abono registrado.' };
 }
 
 export async function setPersonalDebtSettledAction(id: string, settled: boolean): Promise<void> {

@@ -64,13 +64,13 @@ La primera vez que entras al Resumen, FinWell te muestra una **guía interactiva
 El Resumen es solo de consulta: registrar movimientos y administrar cuentas se hace en **Movimientos** (ver sección 4). Aquí ves:
 
 - **Recordatorio de saldos**: si aún no tienes cuentas, FinWell te invita a agregar la primera; si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, te avisa. Estos avisos llegan como una **alerta** (con punto rojo y en el número de **Alertas**), no como un recuadro en el Resumen. Sus botones **Agregar cuenta** / **Ir a Mis cuentas** te llevan a Movimientos.
-- **Balance actual**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance.
+- **Dinero a favor**: saldos iniciales de tus cuentas en la moneda principal más entradas menos salidas. Las cuentas en otra moneda (ej. USD) se muestran solo en su propio saldo y no entran al balance. Debajo ves **Falta por pagar** (saldo pendiente de tus deudas, sin contar los pagos mensuales recurrentes) y **Te falta conseguir** (lo que necesitas para cubrirlas) o **Te sobra tras pagar todo**.
 - **Neto del mes** y una sola tarjeta de **Entradas | Salidas** con selector **Hoy / Mes**.
 - **Pagos próximos** (monto de la cuota y fecha de vencimiento) y **gráficos** de 7 días y 6 meses; sin movimientos muestran un mensaje en vez de un recuadro vacío.
 
 ## 4. Movimientos
 
-En esta página solo ves la lista de movimientos, con tres botones arriba que abren una ventana emergente:
+En esta página ves tu **Balance actual** junto con las **Entradas** y **Salidas del mes**, y la lista de movimientos, con tres botones arriba que abren una ventana emergente:
 
 - **Registrar movimiento**: abre el formulario; al guardar se cierra y la lista se actualiza. Si usas **Crear cuenta nueva**, al guardarla vuelves al movimiento con la cuenta nueva seleccionada y los datos que ya ingresaste. Si cancelas, vuelves sin cambiar la cuenta.
 - **Agregar cuenta**: escribe solo un nombre para identificarla, como *Mercado Pago*, *Mi banco* o *Efectivo*. Las cuentas nuevas parten con saldo cero en la moneda principal de FinWell.
@@ -91,9 +91,17 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Justo debajo aparece la **lista de tus deudas**: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Debajo, el **filtro de mes** muestra el mes actual y los tres siguientes (por ejemplo, *Diciembre · Enero · Febrero · Marzo*) para proyectarte; el mes elegido queda en la dirección de la página. Las tarjetas se calculan **solo para ese mes**:
 
-Arriba de la lista hay un resumen: **Deuda total** (lo que has pagado más lo que falta, con una barra y el porcentaje de avance), **Ya pagada** (pagos registrados en **Movimientos** más las deudas marcadas como pagadas) y **Falta por pagar** (el saldo de las deudas pendientes). Los pagos mensuales recurrentes no entran en este resumen. Los botones de **Marcar pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
+- **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
+- **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
+- **Falta por pagar**: cuotas pendientes que vencen en ese mes (una compra en cuotas suma su cuota en cada mes restante, un pago mensual recurrente suma todos los meses y una deuda vencida cuenta en el mes actual).
+
+**Deudas** y **Tarjetas** siguen contando todas las pendientes, y la lista de abajo muestra todas tus deudas sin filtrar por mes.
+
+Justo debajo aparece la **lista de tus deudas**: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+
+Los botones de **Marcar pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
 
 Las deudas pendientes se ordenan por fecha límite de forma predeterminada. En la tabla, pulsa el encabezado de una columna con flechas para ordenar por ella y vuelve a pulsarlo para invertir el orden. En el celular, elige el criterio y el sentido en **Ordenar por**. Las pagadas permanecen al final.
 
@@ -101,7 +109,7 @@ Las deudas pendientes se ordenan por fecha límite de forma predeterminada. En l
 
 Pulsa **Ingresar cobro** para anotar dinero que te deben a ti. No hay que elegir entre "Debo" y "Me deben": el botón ya lo define. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
 
-Puedes **Marcar como saldado** cuando pagues o te paguen, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
+Puedes **Registrar abono** cuando te paguen una parte: escribe el monto y el saldo pendiente baja (la tarjeta muestra *Abonado X de Y*). Un abono no puede superar el saldo; al completarlo, el cobro queda **saldado**. También puedes **Marcar como saldado** de una vez, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
 ### Notas y recordatorios
 
@@ -122,7 +130,7 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
 - La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
 - La tarjeta **Carga de deudas** cuenta cada cuota en el mes de su vencimiento: las cuotas restantes ocupan meses consecutivos desde esa fecha, un pago ya vencido cuenta en el mes actual y un pago recurrente cuenta cada mes. Además muestra lo **ya comprometido para el próximo mes** y qué porcentaje de tu ingreso representa.
-- Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas.
+- Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** del Resumen (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas y en el resumen por mes de **Deudas**.
 - Si el monto cambia (por ejemplo, sube el alquiler), usa el ícono de lápiz de la fila para **editar** la deuda y cambiar el monto, el vencimiento o las cuotas.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.

@@ -1,6 +1,7 @@
 import type { PersonalDebt, PersonalNote } from '@prisma/client';
 import { ArrowDownLeft, ArrowUpRight, Bell, Check, RotateCcw, StickyNote } from 'lucide-react';
 import { personalDebtNotificationKey, personalNoteNotificationKey } from '@/domain/notification';
+import { remainingPersonalDebt } from '@/domain/personal-debt';
 import { formatCurrency, formatDate } from '@/lib/format';
 import {
   deletePersonalDebtAction, deletePersonalNoteAction,
@@ -8,6 +9,7 @@ import {
 } from '@/server/actions/personal-record-actions';
 import { NotificationReadToggle, UnreadDot } from '@/components/alerts/NotificationReadToggle';
 import { DeleteButton } from '@/components/ui/DeleteButton';
+import { PersonalDebtPaymentForm } from './PersonalDebtPaymentForm';
 
 interface PersonalRecordsListProps {
   debts: PersonalDebt[];
@@ -35,9 +37,17 @@ export function PersonalRecordsList({ debts, notes, readKeys }: PersonalRecordsL
             </div>
             <DeleteButton action={deletePersonalDebtAction.bind(null, debt.id)} confirmMessage={`¿Eliminar el compromiso "${debt.reference}"?`} label={`Eliminar ${debt.reference}`} />
           </header>
-          <p className="break-all text-lg font-bold text-slate-900">{formatCurrency(debt.amount)}</p>
+          <div>
+            <p className="break-all text-lg font-bold text-slate-900">{formatCurrency(debt.settled ? debt.amount : remainingPersonalDebt(debt))}</p>
+            {debt.paidAmount > 0 && (
+              <p className="text-xs text-slate-500">Abonado {formatCurrency(debt.paidAmount)} de {formatCurrency(debt.amount)}</p>
+            )}
+          </div>
           <p className="text-xs text-slate-500">{debt.dueDate ? `Fecha de pago: ${formatDate(debt.dueDate)}` : 'Sin fecha de pago'}</p>
           {debt.notes && <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{debt.notes}</p>}
+          {!debt.settled && remainingPersonalDebt(debt) > 0 && (
+            <PersonalDebtPaymentForm debtId={debt.id} reference={debt.reference} remaining={remainingPersonalDebt(debt)} />
+          )}
           <form action={setPersonalDebtSettledAction.bind(null, debt.id, !debt.settled)}>
             <button type="submit" className="btn-secondary w-full">
               {debt.settled ? <RotateCcw className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}

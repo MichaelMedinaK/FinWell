@@ -1,5 +1,7 @@
 import { addDays, today } from '@/domain/dates';
 import { ALERT_WINDOW_DAYS } from '@/domain/debt';
+import { applyPersonalDebtPayment, remainingPersonalDebt } from '@/domain/personal-debt';
+import { formatCurrency } from '@/lib/format';
 import { prisma } from '@/lib/prisma';
 import type { PersonalDebtInput, PersonalNoteInput } from '@/lib/validation/personal-record-input';
 
@@ -34,6 +36,20 @@ export function createPersonalNote(userId: string, input: PersonalNoteInput) {
 
 export function setPersonalDebtSettled(userId: string, id: string, settled: boolean) {
   return prisma.personalDebt.updateMany({ where: { id, userId }, data: { settled } });
+}
+
+export class PersonalDebtPaymentError extends Error {}
+
+export function registerPersonalDebtPayment(userId: string, id: string, payment: number) {
+  return prisma.$transaction(async (tx) => {
+    const debt = await tx.personalDebt.findFirst({ where: { id, userId } });
+    if (!debt) throw new PersonalDebtPaymentError('El compromiso seleccionado no existe.');
+    const outcome = applyPersonalDebtPayment(debt, payment);
+    if (!outcome) {
+      throw new PersonalDebtPaymentError(`El abono no puede superar el saldo pendiente (${formatCurrency(remainingPersonalDebt(debt))}).`);
+    }
+    return tx.personalDebt.update({ where: { id }, data: outcome });
+  });
 }
 
 export function setPersonalNoteCompleted(userId: string, id: string, completed: boolean) {

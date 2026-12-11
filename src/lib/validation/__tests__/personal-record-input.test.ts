@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { parsePersonalDebtInput, parsePersonalNoteInput } from '../personal-record-input';
+import { parsePersonalDebtInput, parsePersonalDebtPaymentInput, parsePersonalNoteInput } from '../personal-record-input';
+
+describe('personal debt payments', () => {
+  it('requires a positive amount', () => {
+    expect(parsePersonalDebtPaymentInput({ amount: '250' })).toEqual({ success: true, data: { amount: 250 } });
+    for (const amount of ['', '0', '-5']) {
+      expect(parsePersonalDebtPaymentInput({ amount }).success).toBe(false);
+    }
+  });
+});
 
 describe('personal debts', () => {
   const valid = { direction: 'RECEIVABLE', reference: 'Derek - préstamo', amount: '15000' };

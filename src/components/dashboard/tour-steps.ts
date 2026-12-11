@@ -17,8 +17,8 @@ export const DASHBOARD_TOUR_STEPS: readonly TourStep[] = [
   },
   {
     target: 'balance',
-    title: 'Tu balance actual',
-    body: 'Suma los saldos de tus cuentas en la moneda principal más tus entradas menos tus salidas. Abajo ves el neto del mes.',
+    title: 'Tu dinero a favor',
+    body: 'Suma los saldos de tus cuentas en la moneda principal más tus entradas menos tus salidas. Abajo ves cuánto falta por pagar de tus deudas y cuánto te falta conseguir (o te sobra) para cubrirlas, además del neto del mes.',
   },
   {
     target: 'flow-summary',

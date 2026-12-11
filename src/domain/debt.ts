@@ -127,27 +127,23 @@ export function sumOutstandingDebt(debts: readonly Pick<DebtRecord, 'totalAmount
   return debts.reduce((total, debt) => (isRecurringDebt(debt.type) ? total : total + debt.totalAmount), 0);
 }
 
+export interface FundsCoverage {
+  /** Dinero disponible menos lo que falta por pagar: positivo sobra, negativo es lo que hay que conseguir. */
+  difference: number;
+  shortfall: number;
+  surplus: number;
+}
+
+export function computeFundsCoverage(balance: number, outstandingDebt: number): FundsCoverage {
+  const difference = balance - outstandingDebt;
+  return { difference, shortfall: Math.max(-difference, 0), surplus: Math.max(difference, 0) };
+}
+
 export interface DebtProgress {
   total: number;
   paid: number;
   remaining: number;
   paidPercent: number;
-}
-
-/*
- * `totalAmount` es el saldo vigente: baja con cada pago registrado. Lo ya pagado se reconstruye con esos pagos
- * (`paymentsTotal`) más el saldo de las deudas marcadas como pagadas; así total = pagado + faltante.
- * Los pagos recurrentes no son un saldo, por eso no entran (ni sus pagos: el llamador debe excluirlos).
- */
-export function summarizeDebtProgress(
-  debts: readonly Pick<DebtRecord, 'totalAmount' | 'type' | 'paidAt'>[],
-  paymentsTotal: number,
-): DebtProgress {
-  const remaining = sumOutstandingDebt(debts.filter((debt) => !debt.paidAt));
-  const settled = sumOutstandingDebt(debts.filter((debt) => debt.paidAt));
-  const paid = paymentsTotal + settled;
-  const total = paid + remaining;
-  return { total, paid, remaining, paidPercent: total > 0 ? Math.round((paid / total) * 100) : 0 };
 }
 
 export interface DebtPaymentOutcome {

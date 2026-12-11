@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDebtLoadPercent, classifyDebtLoad, sumMonthlyInstallments } from '../financial-health';
+import {
+  calculateDebtLoadPercent,
+  classifyDebtLoad,
+  listProjectionMonths,
+  resolveProjectionMonth,
+  summarizeMonthlyDebtProgress,
+  sumMonthlyInstallments,
+} from '../financial-health';
 
 const REFERENCE_DAY = new Date(Date.UTC(2026, 11, 8));
-const debt = (overrides: Partial<Parameters<typeof sumMonthlyInstallments>[0][number]> = {}) => ({
+const debt = (overrides: Partial<Parameters<typeof summarizeMonthlyDebtProgress>[0][number]> = {}) => ({
   type: 'INSTALLMENT_PURCHASE',
   totalAmount: 300000,
   remainingInstallments: 3,
@@ -65,5 +72,34 @@ describe('classifyDebtLoad', () => {
     [120, 'high'],
   ] as const)('%s%% es %s', (percent, expected) => {
     expect(classifyDebtLoad(percent)).toBe(expected);
+  });
+});
+
+describe('projection months', () => {
+  it('lists the current month and the next three months', () => {
+    expect(listProjectionMonths(REFERENCE_DAY).map((month) => month.key)).toEqual(['2026-12', '2027-01', '2027-02', '2027-03']);
+  });
+
+  it('falls back to the current month for missing or out-of-range months', () => {
+    expect(resolveProjectionMonth('2027-02', REFERENCE_DAY).offset).toBe(2);
+    expect(resolveProjectionMonth('2027-04', REFERENCE_DAY).offset).toBe(0);
+    expect(resolveProjectionMonth(undefined, REFERENCE_DAY).offset).toBe(0);
+  });
+});
+
+describe('summarizeMonthlyDebtProgress', () => {
+  const debts = [
+    debt(),
+    debt({ type: 'MONTHLY_RECURRING', totalAmount: 40000, remainingInstallments: 1, dueDate: new Date(Date.UTC(2027, 0, 5)), paidAt: null }),
+    debt({ type: 'DEBT', totalAmount: 70000, remainingInstallments: 1, paidAt: new Date(Date.UTC(2026, 11, 3, 15)) }),
+  ];
+
+  it('counts only installments due in the month and payments made in it', () => {
+    expect(summarizeMonthlyDebtProgress(debts, 30000, REFERENCE_DAY, 0)).toEqual({ total: 200000, paid: 100000, remaining: 100000, paidPercent: 50 });
+  });
+
+  it('projects a future month with only its pending installments', () => {
+    expect(summarizeMonthlyDebtProgress(debts, 0, REFERENCE_DAY, 1)).toEqual({ total: 140000, paid: 0, remaining: 140000, paidPercent: 0 });
+    expect(summarizeMonthlyDebtProgress(debts, 0, REFERENCE_DAY, 3)).toEqual({ total: 40000, paid: 0, remaining: 40000, paidPercent: 0 });
   });
 });

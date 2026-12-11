@@ -5,6 +5,7 @@ const fullDateFormatter = new Intl.DateTimeFormat(APP_LOCALE, { day: 'numeric', 
 const weekdayFormatter = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'short', timeZone: 'UTC' });
 const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'short', timeZone: 'UTC' });
 const monthYearFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthNameFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', timeZone: 'UTC' });
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
@@ -41,4 +42,8 @@ export function formatMonth(date: Date): string {
 
 export function formatMonthYear(date: Date): string {
   return monthYearFormatter.format(date);
+}
+
+export function formatMonthName(date: Date): string {
+  return monthNameFormatter.format(date);
 }

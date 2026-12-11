@@ -35,6 +35,12 @@ export function parsePersonalDebtInput(values: RawFormValues): ValidationResult<
   return { success: true, data: { direction, reference, amount, dueDate, notes } };
 }
 
+export function parsePersonalDebtPaymentInput(values: RawFormValues): ValidationResult<{ amount: number }> {
+  const amount = parseNumber(readText(values, 'amount'));
+  if (amount === null || !Number.isFinite(amount) || amount <= 0) return { success: false, errors: { amount: 'Ingresa un abono mayor a 0.' } };
+  return { success: true, data: { amount } };
+}
+
 export function parsePersonalNoteInput(values: RawFormValues): ValidationResult<PersonalNoteInput> {
   const errors: FieldErrors<keyof PersonalNoteInput> = {};
   const content = readText(values, 'content');
