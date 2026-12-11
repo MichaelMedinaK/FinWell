@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { applyInstallmentPayment } from '@/domain/debt';
-import { DEBT_PAYMENT_SUBTYPE } from '@/domain/transaction';
+import { DEBT_PAYMENT_SUBTYPE, INFORMATIONAL_SUBTYPES } from '@/domain/transaction';
 import { APP_CURRENCY } from '@/lib/config';
 import { prisma } from '@/lib/prisma';
 import type { TransactionFilters } from '@/lib/validation/transaction-filter-input';
@@ -14,6 +14,9 @@ export class InvalidReferenceError extends Error {}
 function mainCurrencyScope(userId: string): Prisma.TransactionWhereInput {
   return { userId, OR: [{ accountId: null }, { account: { currency: APP_CURRENCY } }] };
 }
+
+// Los gastos hormiga son informativos: no entran a ningún saldo (ni de cuentas ni general).
+export const AFFECTS_BALANCE: Prisma.TransactionWhereInput = { OR: [{ subtype: null }, { subtype: { notIn: [...INFORMATIONAL_SUBTYPES] } }] };
 
 function filtersToWhere(userId: string, filters: TransactionFilters): Prisma.TransactionWhereInput {
   const where: Prisma.TransactionWhereInput = { userId };
@@ -44,7 +47,7 @@ export function listTransactionsSince(userId: string, since: Date) {
 
 export async function getCurrentBalance(userId: string): Promise<number> {
   const [totalsByType, accountsOpening] = await Promise.all([
-    prisma.transaction.groupBy({ by: ['type'], where: mainCurrencyScope(userId), _sum: { amount: true } }),
+    prisma.transaction.groupBy({ by: ['type'], where: { AND: [mainCurrencyScope(userId), AFFECTS_BALANCE] }, _sum: { amount: true } }),
     prisma.moneyAccount.aggregate({ where: { userId, currency: APP_CURRENCY }, _sum: { initialBalance: true } }),
   ]);
   const totalFor = (type: string) => totalsByType.find((group) => group.type === type)?._sum.amount ?? 0;

@@ -18,7 +18,7 @@ export const DASHBOARD_TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'balance',
     title: 'Tu dinero',
-    body: 'Muestra el dinero total en la moneda principal y lo que tienes en cada cuenta. Abajo ves las deudas que vencen este mes y cuánto te falta conseguir para pagarlas (o cuánto te sobra).',
+    body: 'Muestra la suma de lo que tienes en tus cuentas (moneda principal) y el saldo de cada una. Abajo ves las deudas que vencen este mes y cuánto te falta conseguir para pagarlas (o cuánto te sobra).',
   },
   {
     target: 'flow-summary',

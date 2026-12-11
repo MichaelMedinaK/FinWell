@@ -1,6 +1,5 @@
 import { Wallet } from 'lucide-react';
 import { computeFundsCoverage } from '@/domain/debt';
-import { APP_CURRENCY } from '@/lib/config';
 import { formatCurrency } from '@/lib/format';
 
 interface AccountBalance {
@@ -12,7 +11,7 @@ interface AccountBalance {
 
 interface BalanceCardProps {
   accounts: AccountBalance[];
-  // Dinero total en la moneda principal (cuentas + movimientos sin cuenta).
+  // Dinero total en la moneda principal: suma de los saldos de las cuentas.
   balance: number;
   monthDebts: number;
 }
@@ -20,8 +19,6 @@ interface BalanceCardProps {
 export function BalanceCard({ accounts, balance, monthDebts }: BalanceCardProps) {
   const { shortfall, surplus } = computeFundsCoverage(balance, monthDebts);
   const isShort = shortfall > 0;
-  const accountsTotal = accounts.filter((account) => account.currency === APP_CURRENCY).reduce((total, account) => total + account.balance, 0);
-  const withoutAccount = balance - accountsTotal;
 
   return (
     <section data-tour="balance" className="rounded-2xl bg-gradient-to-br from-emerald-600 to-sky-600 p-5 text-white shadow-lg shadow-emerald-900/10 md:p-6">
@@ -31,7 +28,7 @@ export function BalanceCard({ accounts, balance, monthDebts }: BalanceCardProps)
       </div>
       <p className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">{formatCurrency(balance)}</p>
 
-      {(accounts.length > 0 || Math.abs(withoutAccount) >= 0.005) && (
+      {accounts.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm">
           {accounts.map((account) => (
             <li key={account.id} className="flex items-baseline justify-between gap-3">
@@ -39,12 +36,6 @@ export function BalanceCard({ accounts, balance, monthDebts }: BalanceCardProps)
               <span className="font-semibold">{formatCurrency(account.balance, account.currency)}</span>
             </li>
           ))}
-          {Math.abs(withoutAccount) >= 0.005 && (
-            <li className="flex items-baseline justify-between gap-3">
-              <span className="text-white/80">Movimientos sin cuenta</span>
-              <span className="font-semibold">{formatCurrency(withoutAccount)}</span>
-            </li>
-          )}
         </ul>
       )}
 

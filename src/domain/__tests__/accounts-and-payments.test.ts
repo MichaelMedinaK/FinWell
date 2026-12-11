@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE_REMINDER_DAYS, buildBalanceReminder, computeAccountBalance, daysSinceBalanceUpdate, initialBalanceFor, isAccountKind, isCurrencyCode } from '../account';
+import { BALANCE_REMINDER_DAYS, buildBalanceReminder, computeAccountBalance, daysSinceBalanceUpdate, initialBalanceFor, isAccountKind, isCurrencyCode, sumAccountBalances } from '../account';
 import { addMonths, parseDateOnly } from '../dates';
 import { applyInstallmentPayment } from '../debt';
 import { buildSubtypeCode, DEFAULT_TRANSACTION_SUBTYPES, findSubtypeOption } from '../transaction';
@@ -22,6 +22,18 @@ describe('computeAccountBalance', () => {
 
   it('devuelve el saldo inicial sin movimientos', () => {
     expect(computeAccountBalance(75, [])).toBe(75);
+  });
+});
+
+describe('sumAccountBalances', () => {
+  it('suma solo las cuentas de la moneda indicada', () => {
+    const accounts = [
+      { currency: 'CLP', balance: 1000 },
+      { currency: 'USD', balance: 50 },
+      { currency: 'CLP', balance: 250 },
+    ];
+    expect(sumAccountBalances(accounts, 'CLP')).toBe(1250);
+    expect(sumAccountBalances([], 'CLP')).toBe(0);
   });
 });
 

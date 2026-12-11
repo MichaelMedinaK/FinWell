@@ -2,7 +2,7 @@
 
 import { ArrowDownLeft, ArrowUpRight, Check, Loader2, Plus } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
+import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, isInformationalExpense, TRANSACTION_TYPE_LABELS, TRANSACTION_TYPES, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
 import { cn } from '@/lib/cn';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { formatCurrency } from '@/lib/format';
@@ -63,6 +63,7 @@ export function TransactionForm({ defaultDate, accounts, accountId, debts, subty
   }, [state, onSaved]);
 
   const isDebtPayment = type === 'EXPENSE' && subtype === DEBT_PAYMENT_SUBTYPE;
+  const isInformational = isInformationalExpense(type, subtype);
   const selectedDebt = debts.find((debt) => debt.id === debtId);
   const typeOptions = subtypes.filter((option) => option.type === type);
   // Opciones como "Sueldo" no necesitan descripción: se oculta el campo y se guarda el nombre de la opción.
@@ -144,6 +145,7 @@ export function TransactionForm({ defaultDate, accounts, accountId, debts, subty
         </FormField>
       </div>
 
+      {!isInformational && (
       <FormField label={type === 'EXPENSE' ? '¿Desde qué cuenta?' : '¿A qué cuenta entra?'} htmlFor="accountId" error={errors.accountId} hint={
           <>
             {accounts.length === 0 ? 'Opcional. Aún no tienes cuentas. ' : 'Opcional. '}
@@ -168,6 +170,13 @@ export function TransactionForm({ defaultDate, accounts, accountId, debts, subty
           ))}
         </select>
       </FormField>
+      )}
+
+      {isInformational && (
+        <p className="rounded-xl bg-slate-100 p-3 text-xs text-slate-700">
+          Los gastos hormiga son solo un registro: suman a tus salidas del mes, pero no descuentan saldo de ninguna cuenta.
+        </p>
+      )}
 
       {(showsDescription || isDebtPayment) && (
         <FormField label={descriptionLabel} htmlFor="description" error={errors.description} hint={descriptionHint}>

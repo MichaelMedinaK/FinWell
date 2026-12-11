@@ -2,11 +2,12 @@ import { computeAccountBalance, initialBalanceFor } from '@/domain/account';
 import { APP_CURRENCY } from '@/lib/config';
 import { prisma } from '@/lib/prisma';
 import type { MoneyAccountInput } from '@/lib/validation/money-account-input';
+import { AFFECTS_BALANCE } from './transaction-service';
 
 export async function listAccountsWithBalance(userId: string) {
   const [accounts, movements] = await Promise.all([
     prisma.moneyAccount.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
-    prisma.transaction.groupBy({ by: ['accountId', 'type'], where: { userId, accountId: { not: null } }, _sum: { amount: true } }),
+    prisma.transaction.groupBy({ by: ['accountId', 'type'], where: { userId, accountId: { not: null }, ...AFFECTS_BALANCE }, _sum: { amount: true } }),
   ]);
 
   return accounts.map((account) => ({
@@ -28,7 +29,7 @@ export function createMoneyAccount(userId: string, input: MoneyAccountInput) {
 export async function updateAccountBalance(userId: string, id: string, balance: number): Promise<boolean> {
   const [account, movements] = await Promise.all([
     prisma.moneyAccount.findFirst({ where: { id, userId }, select: { id: true } }),
-    prisma.transaction.groupBy({ by: ['type'], where: { userId, accountId: id }, _sum: { amount: true } }),
+    prisma.transaction.groupBy({ by: ['type'], where: { userId, accountId: id, ...AFFECTS_BALANCE }, _sum: { amount: true } }),
   ]);
   if (!account) return false;
 

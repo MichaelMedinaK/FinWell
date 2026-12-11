@@ -1,5 +1,5 @@
 import { parseDateOnly } from '@/domain/dates';
-import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, isTransactionType, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
+import { DEBT_PAYMENT_SUBTYPE, findSubtypeOption, isInformationalExpense, isTransactionType, type TransactionSubtypeOption, type TransactionType } from '@/domain/transaction';
 import { parseNumber, readText, type FieldErrors, type RawFormValues, type ValidationResult } from './form-values';
 
 const DESCRIPTION_MAX_LENGTH = 120;
@@ -26,6 +26,7 @@ export function parseTransactionInput(values: RawFormValues, subtypes: readonly 
   if (isTransactionType(type) && !subtypeOption) errors.subtype = 'Selecciona la categoría.';
 
   const isDebtPayment = type === 'EXPENSE' && subtype === DEBT_PAYMENT_SUBTYPE;
+  const isInformational = isInformationalExpense(type, subtype);
   const debtId = isDebtPayment ? readText(values, 'debtId') : '';
   if (isDebtPayment && debtId === '') errors.debtId = 'Selecciona la deuda que estás pagando.';
 
@@ -54,7 +55,8 @@ export function parseTransactionInput(values: RawFormValues, subtypes: readonly 
       amount,
       description,
       date,
-      accountId: readText(values, 'accountId') || null,
+      // Un gasto informativo no pertenece a ninguna cuenta: así no mueve saldos.
+      accountId: isInformational ? null : readText(values, 'accountId') || null,
       debtId: debtId || null,
     },
   };

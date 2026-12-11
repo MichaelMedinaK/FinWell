@@ -32,6 +32,11 @@ export function computeAccountBalance(initialBalance: number, movements: readonl
   );
 }
 
+// El dinero disponible es la suma de los saldos de las cuentas de esa moneda; los movimientos sin cuenta no cuentan.
+export function sumAccountBalances(accounts: readonly { currency: string; balance: number }[], currency: string): number {
+  return accounts.filter((account) => account.currency === currency).reduce((total, account) => total + account.balance, 0);
+}
+
 // Al confirmar el saldo real se recalcula el saldo inicial para no perder los movimientos ya registrados.
 export function initialBalanceFor(targetBalance: number, movements: readonly MovementRecord[]): number {
   return targetBalance - computeAccountBalance(0, movements);

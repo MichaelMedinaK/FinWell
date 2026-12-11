@@ -64,8 +64,8 @@ La primera vez que entras al Resumen, FinWell te muestra una **guía interactiva
 El Resumen es solo de consulta: registrar movimientos y administrar cuentas se hace en **Movimientos** (ver sección 4). Aquí ves:
 
 - **Recordatorio de saldos**: si aún no tienes cuentas, FinWell te invita a agregar la primera; si alguna cuenta lleva **más de 3 días** sin que confirmes su saldo, te avisa. Estos avisos llegan como una **alerta** (con punto rojo y en el número de **Alertas**), no como un recuadro en el Resumen. Sus botones **Agregar cuenta** / **Ir a Mis cuentas** te llevan a Movimientos.
-- **Dinero que tengo**: el total en la moneda principal (saldos iniciales de tus cuentas más entradas menos salidas) y, debajo, el saldo de **cada cuenta** (las de otra moneda, ej. USD, se muestran en su propia moneda y no suman al total). Luego van las **Deudas del mes** (solo lo que vence en el mes en curso) y **Falta por conseguir**: lo que te falta para pagarlas; si te alcanza, muestra en cambio **Te sobra tras pagar el mes**.
-- Una sola tarjeta de **Entradas y salidas del mes**.
+- **Dinero que tengo**: la suma de los saldos de tus cuentas en la moneda principal (los movimientos solo sirven para llevar el control y no se suman aparte; los movimientos sin cuenta no cuentan) y, debajo, el saldo de **cada cuenta** (las de otra moneda, ej. USD, se muestran en su propia moneda y no suman al total). Luego van las **Deudas del mes** (solo lo que vence en el mes en curso) y **Falta por conseguir**: lo que te falta para pagarlas con ese dinero; si te alcanza, muestra en cambio **Te sobra tras pagar el mes**.
+- Una sola tarjeta de **Entradas y salidas del mes**. Si registraste gastos hormiga con tarjeta, debajo se indica cuánto suman (a pagar el próximo mes).
 - **Pagos próximos** (monto de la cuota y fecha de vencimiento) y **gráficos** de 7 días y 6 meses; sin movimientos muestran un mensaje en vez de un recuadro vacío.
 
 ## 4. Movimientos
@@ -80,12 +80,14 @@ Debajo, el bloque **Filtrar movimientos** permite buscar por texto (descripción
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
-| Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*; entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento) |
+| Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*, más los **gastos hormiga** (ver abajo); entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento) |
 | Deuda | Solo en pago de deuda | La descripción es opcional en ese caso |
 | Monto | Sí | Mayor a 0 |
 | Cuenta | No | Define el saldo que cambia |
 | Detalle o descripción | Opcional en ingresos; según la categoría en gastos | Máx. 120 caracteres. Por ejemplo, si la categoría es *Me pagaron una deuda*, en **Detalle** puedes escribir quién te pagó. Si lo dejas vacío o la categoría no lo muestra (por defecto, *Sueldo*), se usa el nombre de la categoría |
 | Fecha | Sí | Por defecto, hoy |
+
+**Gastos hormiga**: para controlar tus gastos pequeños (una gaseosa, un café) elige la categoría *Gasto hormiga (pagado al momento)* o *Gasto hormiga con tarjeta (a pagar el próximo mes)*. Son solo un registro informativo: suman a las **salidas del mes** pero **no descuentan saldo** de ninguna cuenta ni del dinero total (por eso no piden cuenta). Los de tarjeta se resumen en el Resumen para que sepas cuánto llegará en el estado de cuenta; el monto que pagarás de la tarjeta lo sigues ingresando tú en **Deudas**.
 
 Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo de la cuenta se recalcula, pero una deuda ya pagada no se revierte).
 

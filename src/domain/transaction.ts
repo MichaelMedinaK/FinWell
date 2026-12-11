@@ -13,6 +13,15 @@ export function isTransactionType(value: unknown): value is TransactionType {
 }
 
 export const DEBT_PAYMENT_SUBTYPE = 'DEBT_PAYMENT';
+export const ANT_CASH_SUBTYPE = 'ANT_CASH';
+export const ANT_CARD_SUBTYPE = 'ANT_CARD';
+
+// Los gastos hormiga son solo un informe: suman a las salidas del mes pero no mueven ningún saldo ni cuenta.
+export const INFORMATIONAL_SUBTYPES: readonly string[] = [ANT_CASH_SUBTYPE, ANT_CARD_SUBTYPE];
+
+export function isInformationalExpense(type: string, subtype: string | null | undefined): boolean {
+  return type === 'EXPENSE' && subtype != null && INFORMATIONAL_SUBTYPES.includes(subtype);
+}
 
 // Las opciones viven en la base (TransactionSubtype) y las administra un ADMIN; estas son las iniciales de la migración.
 export interface TransactionSubtypeOption {
@@ -27,6 +36,8 @@ export const DEFAULT_TRANSACTION_SUBTYPES: readonly TransactionSubtypeOption[] =
   { type: 'EXPENSE', code: DEBT_PAYMENT_SUBTYPE, label: 'Pago de deuda agendada', requiresDescription: false },
   { type: 'EXPENSE', code: 'FIXED', label: 'Gasto fijo (luz, agua, arriendo…)', requiresDescription: true },
   { type: 'EXPENSE', code: 'OTHER', label: 'Otro gasto', requiresDescription: true },
+  { type: 'EXPENSE', code: ANT_CASH_SUBTYPE, label: 'Gasto hormiga (pagado al momento)', requiresDescription: true },
+  { type: 'EXPENSE', code: ANT_CARD_SUBTYPE, label: 'Gasto hormiga con tarjeta (a pagar el próximo mes)', requiresDescription: true },
   { type: 'INCOME', code: 'FIXED', label: 'Sueldo', requiresDescription: false },
   { type: 'INCOME', code: 'VARIABLE', label: 'Ingreso informal', requiresDescription: true },
   { type: 'INCOME', code: 'OTHER', label: 'Otro ingreso', requiresDescription: true },
@@ -94,6 +105,14 @@ export function summarizePeriod(transactions: readonly TransactionRecord[], refe
     today: sumFlows(transactions.filter((transaction) => toDateKey(transaction.date) === dayKey)),
     month: sumFlows(transactions.filter((transaction) => toMonthKey(transaction.date) === monthKey)),
   };
+}
+
+// Gastos hormiga con tarjeta del mes: lo que se verá en el estado de cuenta (informativo).
+export function sumMonthCardExpenses(transactions: readonly (TransactionRecord & { subtype?: string | null })[], referenceDay: Date): number {
+  const monthKey = toMonthKey(referenceDay);
+  return transactions
+    .filter((transaction) => transaction.type === 'EXPENSE' && transaction.subtype === ANT_CARD_SUBTYPE && toMonthKey(transaction.date) === monthKey)
+    .reduce((total, transaction) => total + transaction.amount, 0);
 }
 
 export function buildDailyFlows(transactions: readonly TransactionRecord[], referenceDay: Date, days = 7): PeriodFlow[] {
