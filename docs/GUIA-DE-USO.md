@@ -111,7 +111,7 @@ Las deudas pendientes se ordenan por fecha límite de forma predeterminada. En l
 
 Pulsa **Ingresar cobro** para anotar dinero que te deben a ti. No hay que elegir entre "Debo" y "Me deben": el botón ya lo define. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
 
-Puedes **Registrar abono** cuando te paguen una parte: escribe el monto y el saldo pendiente baja (la tarjeta muestra *Abonado X de Y*). Un abono no puede superar el saldo; al completarlo, el cobro queda **saldado**. También puedes **Marcar como saldado** de una vez, y **Volver a pendiente** si fue un error. Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
+Puedes **Registrar abono** cuando te paguen una parte: escribe el monto y el saldo pendiente baja (la tarjeta muestra *Abonado X de Y*). Un abono no puede superar el saldo; al completarlo, el cobro queda **saldado**. También puedes **Marcar como saldado** de una vez, y **Volver a pendiente** si fue un error. Con el lápiz de la tarjeta puedes **editar** la referencia, el monto, la fecha y las notas (el monto no puede quedar bajo lo ya abonado). Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
 ### Notas y recordatorios
 

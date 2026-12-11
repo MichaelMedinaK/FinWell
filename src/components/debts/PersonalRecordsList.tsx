@@ -10,6 +10,7 @@ import {
 import { NotificationReadToggle, UnreadDot } from '@/components/alerts/NotificationReadToggle';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import { PersonalDebtPaymentForm } from './PersonalDebtPaymentForm';
+import { EditPersonalDebtButton } from './EditPersonalDebtButton';
 
 interface PersonalRecordsListProps {
   debts: PersonalDebt[];
@@ -35,7 +36,10 @@ export function PersonalRecordsList({ debts, notes, readKeys }: PersonalRecordsL
               </p>
               <h3 className="mt-1 break-words font-semibold text-slate-900">{debt.reference}</h3>
             </div>
-            <DeleteButton action={deletePersonalDebtAction.bind(null, debt.id)} confirmMessage={`¿Eliminar el compromiso "${debt.reference}"?`} label={`Eliminar ${debt.reference}`} />
+            <div className="flex shrink-0 items-center">
+              <EditPersonalDebtButton debt={debt} />
+              <DeleteButton action={deletePersonalDebtAction.bind(null, debt.id)} confirmMessage={`¿Eliminar el compromiso "${debt.reference}"?`} label={`Eliminar ${debt.reference}`} />
+            </div>
           </header>
           <div>
             <p className="break-all text-lg font-bold text-slate-900">{formatCurrency(debt.settled ? debt.amount : remainingPersonalDebt(debt))}</p>

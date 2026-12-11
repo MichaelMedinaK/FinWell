@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { applyPersonalDebtPayment, remainingPersonalDebt } from '../personal-debt';
+import { applyPersonalDebtPayment, remainingPersonalDebt, reviseAmountSettled } from '../personal-debt';
+
+describe('personal debt amount revision', () => {
+  it('rejects an amount below what was already paid', () => {
+    expect(reviseAmountSettled({ amount: 100, paidAmount: 60, settled: false }, 50)).toBeNull();
+  });
+
+  it('reopens a settled debt when the amount grows past the paid total', () => {
+    expect(reviseAmountSettled({ amount: 100, paidAmount: 100, settled: true }, 150)).toBe(false);
+  });
+
+  it('settles when the new amount equals what was paid', () => {
+    expect(reviseAmountSettled({ amount: 100, paidAmount: 60, settled: false }, 60)).toBe(true);
+  });
+
+  it('keeps the manual state when there are no payments', () => {
+    expect(reviseAmountSettled({ amount: 100, paidAmount: 0, settled: true }, 80)).toBe(true);
+  });
+});
 
 describe('personal debt payments', () => {
   it('discounts a partial payment from the remaining balance', () => {

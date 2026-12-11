@@ -1,6 +1,6 @@
 import { addDays, today } from '@/domain/dates';
 import { ALERT_WINDOW_DAYS } from '@/domain/debt';
-import { applyPersonalDebtPayment, remainingPersonalDebt } from '@/domain/personal-debt';
+import { applyPersonalDebtPayment, remainingPersonalDebt, reviseAmountSettled } from '@/domain/personal-debt';
 import { formatCurrency } from '@/lib/format';
 import { prisma } from '@/lib/prisma';
 import type { PersonalDebtInput, PersonalNoteInput } from '@/lib/validation/personal-record-input';
@@ -28,6 +28,20 @@ export async function listPersonalAlerts(userId: string, referenceDay: Date = to
 
 export function createPersonalDebt(userId: string, input: PersonalDebtInput) {
   return prisma.personalDebt.create({ data: { ...input, userId } });
+}
+
+export function updatePersonalDebt(userId: string, id: string, input: PersonalDebtInput) {
+  return prisma.$transaction(async (tx) => {
+    const debt = await tx.personalDebt.findFirst({ where: { id, userId } });
+    if (!debt) throw new PersonalDebtPaymentError('El compromiso seleccionado no existe.');
+    const settled = reviseAmountSettled(debt, input.amount);
+    if (settled === null) {
+      throw new PersonalDebtPaymentError(`El monto no puede ser menor a lo ya abonado (${formatCurrency(debt.paidAmount)}).`);
+    }
+    // La dirección no se edita: el formulario solo la conserva.
+    const { direction: _direction, ...data } = input;
+    return tx.personalDebt.update({ where: { id }, data: { ...data, settled } });
+  });
 }
 
 export function createPersonalNote(userId: string, input: PersonalNoteInput) {
