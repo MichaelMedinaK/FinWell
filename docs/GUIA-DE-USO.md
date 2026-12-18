@@ -93,7 +93,7 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver más abajo) e **Ingresar cobro** (dinero que te deben a ti). Debajo, el **filtro de mes** muestra el mes actual y los tres siguientes (por ejemplo, *Diciembre · Enero · Febrero · Marzo*) para proyectarte; el mes elegido queda en la dirección de la página. Las tarjetas se calculan **solo para ese mes**:
+Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **filtro de mes** muestra el mes actual y los tres siguientes; el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
 
 - **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
 - **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
@@ -101,15 +101,15 @@ Arriba de **Deudas** hay dos botones: **Ingresar deuda** (cuotas o tarjeta, ver 
 
 **Deudas** y **Tarjetas** siguen contando todas las pendientes, y la lista de abajo muestra todas tus deudas sin filtrar por mes.
 
-Justo debajo aparece la **lista de tus deudas**: en el celular, una tarjeta compacta por deuda (concepto, tipo, estado, monto y vencimiento; si tiene cuotas, se indican junto al tipo) que al tocarla abre el detalle completo; en PC/tablet, una tabla (monto, cuotas, vencimiento y estado). En el detalle (o en la fila de la tabla) puedes **Marcar pagada** (pasa al final y deja de contar en la deuda total, las alertas y la carga de deudas) o **Volver a pendiente** si fue un error, además de editarla o eliminarla. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+Cada deuda ocupa una fila compacta tanto en el celular como en el PC. El **✓** marca la deuda como pagada sin abrir el detalle. Toca o pulsa la fila para ver la fecha completa, las cuotas restantes y la cuota aproximada, **Editar**, eliminar o **Volver a pendiente**. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
 
-Los botones de **Marcar pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
+Los botones de **Marcar como pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
 
-Las deudas pendientes se ordenan por fecha límite de forma predeterminada. En la tabla, pulsa el encabezado de una columna con flechas para ordenar por ella y vuelve a pulsarlo para invertir el orden. En el celular, elige el criterio y el sentido en **Ordenar por**. Las pagadas permanecen al final.
+Las pendientes se ordenan por fecha límite de forma predeterminada. Usa **Ordenar por** para cambiar el criterio o el sentido; las pagadas permanecen al final.
 
 ### Cobros y compromisos
 
-Pulsa **Ingresar cobro** para anotar dinero que te deben a ti. No hay que elegir entre "Debo" y "Me deben": el botón ya lo define. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
+Pulsa **+ Cobro** para anotar dinero que te deben a ti. No hay que elegir entre "Debo" y "Me deben": el botón ya lo define. Indica una persona o referencia (por ejemplo, "Derek - préstamo"), un monto mayor a cero y, opcionalmente, una posible fecha de pago y notas. No necesitas indicar cuotas ni intereses.
 
 Puedes **Registrar abono** cuando te paguen una parte: escribe el monto y el saldo pendiente baja (la tarjeta muestra *Abonado X de Y*). Un abono no puede superar el saldo; al completarlo, el cobro queda **saldado**. También puedes **Marcar como saldado** de una vez, y **Volver a pendiente** si fue un error. Con el lápiz de la tarjeta puedes **editar** la referencia, el monto, la fecha y las notas (el monto no puede quedar bajo lo ya abonado). Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
@@ -133,7 +133,7 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 - La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
 - La tarjeta **Carga de deudas** cuenta cada cuota en el mes de su vencimiento: las cuotas restantes ocupan meses consecutivos desde esa fecha, un pago ya vencido cuenta en el mes actual y un pago recurrente cuenta cada mes. Además muestra lo **ya comprometido para el próximo mes** y qué porcentaje de tu ingreso representa.
 - Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** del Resumen (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas y en el resumen por mes de **Deudas**.
-- Si el monto cambia (por ejemplo, sube el alquiler), usa el ícono de lápiz de la fila para **editar** la deuda y cambiar el monto, el vencimiento o las cuotas.
+- Si el monto cambia (por ejemplo, sube el alquiler), abre la fila y usa **Editar** para cambiar el monto, el vencimiento o las cuotas.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.
 
@@ -148,7 +148,7 @@ Cada deuda muestra un texto ("Vence hoy", "Vence en 3 días", "Venció ayer"…)
 | 🟡 Amarillo | Próxima: vence en 3 a 5 días |
 | 🟢 Verde | Al día: faltan más de 5 días |
 
-> Las deudas se pueden editar con el lápiz de su fila. Los movimientos, en cambio, solo se crean y eliminan.
+> Las deudas se pueden editar desde su detalle. Los movimientos, en cambio, solo se crean y eliminan.
 
 ## 6. Alertas
 
@@ -156,9 +156,9 @@ Lista todas las deudas **vencidas** o que vencen en los **próximos 5 días**, d
 
 También incluye los compromisos personales no saldados y las notas no realizadas con fecha en esa misma ventana. Los registros sin fecha se conservan en **Deudas**, pero no generan alertas.
 
-Arriba aparece el aviso de **saldos** cuando aún no tienes cuentas o alguna lleva más de 3 días sin confirmar su saldo (ya no ocupa espacio en el Resumen). Sus botones llevan a **Mis cuentas**.
+El aviso de **saldos** aparece cuando aún no tienes cuentas o alguna lleva más de 3 días sin confirmar su saldo. Cada fila lleva a la sección donde puedes atender ese aviso: **Mis cuentas**, **Deudas** o **Amigos**.
 
-**Leídas y no leídas**: cada alerta tiene un punto rojo mientras no la hayas leído. Usa **Marcar como leída** / **Marcar como no leída** en cada una, o **Marcar todas como leídas** arriba. El número rojo de la navegación cuenta solo las no leídas. Una alerta leída vuelve como no leída si cambia su motivo (por ejemplo, al pagar una cuota y moverse el vencimiento).
+**Leídas y no leídas**: cada alerta no leída tiene un punto rojo o ámbar. Usa el **✓** de la fila o **Marcar todas como leídas** arriba. Las leídas se atenúan y dejan de contar en el número rojo, que solo aparece en **Alertas** de la barra inferior del celular. Puedes volver a dejar una alerta sin leer con el botón de flecha circular. Una alerta leída vuelve como no leída si cambia su motivo (por ejemplo, al pagar una cuota y moverse el vencimiento).
 
 Las **solicitudes de amistad** recibidas también aparecen aquí (ver sección 7).
 

@@ -2,6 +2,7 @@ import { APP_CURRENCY, APP_LOCALE } from './config';
 
 const percentFormatter = new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigits: 2 });
 const fullDateFormatter = new Intl.DateTimeFormat(APP_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const shortDateFormatter = new Intl.DateTimeFormat(APP_LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const weekdayFormatter = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'short', timeZone: 'UTC' });
 const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'short', timeZone: 'UTC' });
 const monthYearFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -24,6 +25,10 @@ export function formatPercent(value: number): string {
 
 export function formatDate(date: Date): string {
   return fullDateFormatter.format(date);
+}
+
+export function formatShortDate(date: Date): string {
+  return shortDateFormatter.format(date);
 }
 
 export function formatDaysAgo(days: number): string {

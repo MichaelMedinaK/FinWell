@@ -1,7 +1,7 @@
-import { CreditCard, Landmark } from 'lucide-react';
-import { estimateInstallmentAmount, getDebtTypeLabel, isRecurringDebt, usesInstallments, type DebtWithDueInfo } from '@/domain/debt';
+import { estimateInstallmentAmount, isRecurringDebt, usesInstallments, type DebtWithDueInfo } from '@/domain/debt';
+import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/format';
-import { DUE_STATUS_STYLES } from './due-status-presentation';
+import { describeDaysUntilDue, DUE_STATUS_STYLES } from './due-status-presentation';
 import { DueStatusBadge } from './DueStatusBadge';
 import { PaidBadge } from './PaidBadge';
 
@@ -14,36 +14,21 @@ export function describeInstallmentAmount(debt: DebtWithDueInfo): string {
   return usesInstallments(debt.type) || isRecurringDebt(debt.type) ? formatCurrency(estimateInstallmentAmount(debt)) : '—';
 }
 
-// Solo guardamos las cuotas restantes, no el total, por eso no se puede mostrar "1/3".
-export function describeInstallmentsHint(debt: DebtWithDueInfo): string | null {
-  if (!usesInstallments(debt.type)) return null;
-  return `${debt.remainingInstallments} ${debt.remainingInstallments === 1 ? 'cuota restante' : 'cuotas restantes'}`;
-}
-
-export function accentFor(debt: DebtWithDueInfo): string {
-  return debt.paidAt ? 'border-l-slate-300' : DUE_STATUS_STYLES[debt.status].accent;
-}
-
-export function DebtIdentity({ debt, showInstallmentsHint = false }: { debt: DebtWithDueInfo; showInstallmentsHint?: boolean }) {
-  const TypeIcon = debt.type === 'CREDIT_CARD' ? CreditCard : Landmark;
-  const hint = showInstallmentsHint ? describeInstallmentsHint(debt) : null;
-
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-        <TypeIcon className="h-4 w-4" aria-hidden />
+export function DebtStatus({ debt, compact = false }: { debt: DebtWithDueInfo; compact?: boolean }) {
+  if (compact) {
+    const label = debt.paidAt ? 'Pagada' : describeDaysUntilDue(debt.daysUntilDue, true);
+    return (
+      <span
+        className={cn(
+          'max-w-full truncate rounded-full px-1.5 text-[11px] font-medium leading-4 ring-1 ring-inset',
+          debt.paidAt ? 'bg-slate-100 text-slate-600 ring-slate-200' : DUE_STATUS_STYLES[debt.status].badge,
+        )}
+        title={label}
+      >
+        {label}
       </span>
-      <div className="min-w-0">
-        <p className="truncate font-semibold text-slate-900">{debt.name}</p>
-        <p className="truncate text-xs text-slate-500">
-          {getDebtTypeLabel(debt.type)}
-          {hint && ` · ${hint}`}
-        </p>
-      </div>
-    </div>
-  );
-}
+    );
+  }
 
-export function DebtStatus({ debt }: { debt: DebtWithDueInfo }) {
   return debt.paidAt ? <PaidBadge /> : <DueStatusBadge daysUntilDue={debt.daysUntilDue} status={debt.status} />;
 }

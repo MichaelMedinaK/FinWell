@@ -1,65 +1,66 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ALERT_WINDOW_DAYS } from '@/domain/debt';
-import { balanceReminderNotificationKey, friendRequestNotificationKey } from '@/domain/notification';
-import { cn } from '@/lib/cn';
-import { BalanceReminderCard } from '@/components/accounts/BalanceReminderCard';
-import { AlertsPanel } from '@/components/alerts/AlertsPanel';
+import {
+  balanceReminderNotificationKey, debtNotificationKey, friendRequestNotificationKey,
+  personalDebtNotificationKey, personalNoteNotificationKey,
+} from '@/domain/notification';
+import { formatShortDate } from '@/lib/format';
 import { MarkAllReadButton } from '@/components/alerts/MarkAllReadButton';
-import { NotificationReadToggle, UnreadDot } from '@/components/alerts/NotificationReadToggle';
-import { PageHeader } from '@/components/ui/PageHeader';
+import { NotificationRow } from '@/components/alerts/NotificationRow';
+import { describeDaysUntilDue } from '@/components/debts/due-status-presentation';
 import { requireCompleteUser } from '@/server/auth/session';
 import { getNotifications } from '@/server/services/notification-service';
-import { PersonalRecordsList } from '@/components/debts/PersonalRecordsList';
 
 export const metadata: Metadata = { title: 'Alertas' };
 
 export default async function AlertsPage() {
   const user = await requireCompleteUser();
   const { debtAlerts, personal, balanceReminder, friendRequests, readKeys, unreadCount } = await getNotifications(user.id);
+  const notifications = [
+    ...debtAlerts.map((debt) => ({
+      key: debtNotificationKey(debt),
+      message: `${debt.name} ${describeDaysUntilDue(debt.daysUntilDue).toLowerCase()}`,
+      href: '/deudas',
+      urgent: debt.daysUntilDue <= 0,
+    })),
+    ...personal.debts.map((debt) => ({
+      key: personalDebtNotificationKey(debt.id),
+      message: `${debt.direction === 'RECEIVABLE' ? 'Cobro' : 'Compromiso'}: ${debt.reference}${debt.dueDate ? ` · ${formatShortDate(debt.dueDate)}` : ''}`,
+      href: '/deudas#cobros',
+    })),
+    ...personal.notes.map((note) => ({
+      key: personalNoteNotificationKey(note.id),
+      message: `Nota${note.reminderDate ? ` del ${formatShortDate(note.reminderDate)}` : ''}: ${note.content}`,
+      href: '/deudas#notas',
+    })),
+    ...(balanceReminder ? [{
+      key: balanceReminderNotificationKey(balanceReminder),
+      message: balanceReminder.kind === 'NO_ACCOUNTS'
+        ? 'Agrega tu primera cuenta'
+        : `Confirma el saldo de ${balanceReminder.accounts.map((account) => account.name).join(', ')}`,
+      href: '/movimientos#mis-cuentas',
+    }] : []),
+    ...friendRequests.map((request) => ({
+      key: friendRequestNotificationKey(request.id),
+      message: `${request.requester.name ?? request.requester.email} quiere conectarse contigo`,
+      href: '/amigos',
+    })),
+  ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Alertas y recordatorios"
-        description={`Pagos, cobros y recordatorios de los próximos ${ALERT_WINDOW_DAYS} días, además de los pendientes de días anteriores.`}
-        action={<MarkAllReadButton unreadCount={unreadCount} />}
-      />
-      {balanceReminder && <BalanceReminderCard reminder={balanceReminder} isRead={readKeys.has(balanceReminderNotificationKey(balanceReminder))} />}
-      {friendRequests.length > 0 && (
-        <section className="space-y-3" aria-labelledby="friend-requests-heading">
-          <h2 id="friend-requests-heading" className="font-semibold text-slate-900">Solicitudes de amistad</h2>
-          <ul className="space-y-2">
-            {friendRequests.map((request) => {
-              const key = friendRequestNotificationKey(request.id);
-              const isRead = readKeys.has(key);
-              return (
-                <li key={request.id} className={cn('card space-y-1', isRead && 'opacity-70')}>
-                  <p className="flex items-center gap-2 font-medium text-slate-900">
-                    <UnreadDot isRead={isRead} />
-                    <span className="truncate">{request.requester.name ?? request.requester.email} quiere conectarse contigo</span>
-                  </p>
-                  <Link href="/amigos" className="text-sm font-medium text-emerald-700 hover:underline">Responder en Amigos</Link>
-                  <div><NotificationReadToggle notificationKey={key} isRead={isRead} /></div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+    <div className="space-y-3">
+      <header className="flex items-center justify-end gap-2 md:justify-between">
+        <h1 className="sr-only text-2xl font-bold tracking-tight text-slate-900 md:not-sr-only">Alertas</h1>
+        <MarkAllReadButton unreadCount={unreadCount} />
+      </header>
+      {notifications.length > 0 ? (
+        <ul aria-label="Notificaciones" className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-surface">
+          {notifications.map(({ key, ...notification }) => (
+            <NotificationRow key={key} notificationKey={key} isRead={readKeys.has(key)} {...notification} />
+          ))}
+        </ul>
+      ) : (
+        <p className="card text-sm text-slate-500">No tienes alertas pendientes ni próximas.</p>
       )}
-      <AlertsPanel alerts={debtAlerts} readKeys={readKeys} />
-      <section className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Compromisos personales y notas</h2>
-        {personal.debts.length + personal.notes.length === 0 && <p className="text-sm text-slate-500">No hay recordatorios personales próximos ni vencidos.</p>}
-        <PersonalRecordsList debts={personal.debts} notes={personal.notes} readKeys={readKeys} />
-      </section>
-      <p className="text-sm text-slate-500">
-        ¿Pagaste o cambió una fecha?{' '}
-        <Link href="/deudas" className="font-medium text-emerald-700 hover:underline">
-          Gestiona tus deudas y tarjetas
-        </Link>
-        .
-      </p>
     </div>
   );
 }

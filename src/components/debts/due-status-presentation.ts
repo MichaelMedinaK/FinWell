@@ -7,10 +7,10 @@ export const DUE_STATUS_STYLES: Record<DueStatus, { badge: string; accent: strin
   ok: { badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200', accent: 'border-l-emerald-400' },
 };
 
-export function describeDaysUntilDue(daysUntilDue: number): string {
-  if (daysUntilDue < -1) return `Vencida hace ${Math.abs(daysUntilDue)} días`;
+export function describeDaysUntilDue(daysUntilDue: number, compact = false): string {
+  if (daysUntilDue < -1) return compact ? `Hace ${Math.abs(daysUntilDue)} días` : `Venció hace ${Math.abs(daysUntilDue)} días`;
   if (daysUntilDue === -1) return 'Venció ayer';
   if (daysUntilDue === 0) return 'Vence hoy';
   if (daysUntilDue === 1) return 'Vence mañana';
-  return `Vence en ${daysUntilDue} días`;
+  return compact ? `En ${daysUntilDue} días` : `Vence en ${daysUntilDue} días`;
 }

@@ -19,10 +19,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <Sidebar alertCount={alertCount} userName={displayName} userEmail={user.email} isAdmin={isAdmin} />
+      <Sidebar userName={displayName} userEmail={user.email} isAdmin={isAdmin} />
       <div className="md:pl-64">
         <MobileHeader userName={displayName} userEmail={user.email} isAdmin={isAdmin} />
-        <main className="mx-auto max-w-7xl px-2.5 pb-28 pt-3 md:px-5 md:pb-8 md:pt-6">{children}</main>
+        <main className="mx-auto max-w-7xl px-2.5 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-3 md:px-5 md:pb-8 md:pt-6">{children}</main>
       </div>
       <BottomNav alertCount={alertCount} />
     </>

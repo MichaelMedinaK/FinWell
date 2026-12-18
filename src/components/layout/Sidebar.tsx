@@ -5,19 +5,17 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { LogoutButton } from '@/components/auth/LogoutButton';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { AlertCountBadge } from './AlertCountBadge';
 import { BrandLogo } from './BrandLogo';
 import { GuideButton } from './GuideButton';
 import { ADMIN_NAV_ITEM, isActivePath, NAV_ITEMS } from './nav-items';
 
 interface SidebarProps {
-  alertCount: number;
   userName: string;
   userEmail: string;
   isAdmin: boolean;
 }
 
-export function Sidebar({ alertCount, userName, userEmail, isAdmin }: SidebarProps) {
+export function Sidebar({ userName, userEmail, isAdmin }: SidebarProps) {
   const pathname = usePathname();
   const items = isAdmin ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS;
 
@@ -44,7 +42,6 @@ export function Sidebar({ alertCount, userName, userEmail, isAdmin }: SidebarPro
             >
               <Icon className="h-5 w-5" aria-hidden />
               <span className="flex-1">{item.label}</span>
-              {item.showsAlertCount && <AlertCountBadge count={alertCount} />}
             </Link>
           );
         })}
