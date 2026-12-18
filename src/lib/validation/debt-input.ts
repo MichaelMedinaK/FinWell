@@ -1,5 +1,5 @@
 import { parseDateOnly } from '@/domain/dates';
-import { isDebtType, usesInstallments, type DebtType } from '@/domain/debt';
+import { isDebtType, toPendingInstallments, usesInstallments, type DebtType } from '@/domain/debt';
 import { normalizeConceptName } from '@/domain/debt-concept';
 import { parseNumber, readText, type FieldErrors, type RawFormValues, type ValidationResult } from './form-values';
 
@@ -29,10 +29,13 @@ export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInpu
   if (totalAmount === null || totalAmount <= 0) errors.totalAmount = 'Ingresa un monto mayor a 0.';
 
   const needsInstallments = isDebtType(type) && usesInstallments(type);
-  const remainingInstallments = needsInstallments ? parseNumber(readText(values, 'remainingInstallments')) : SINGLE_PAYMENT_INSTALLMENTS;
-  if (needsInstallments && (remainingInstallments === null || !Number.isInteger(remainingInstallments) || remainingInstallments < 1)) {
-    errors.remainingInstallments = 'Ingresa un número entero de cuotas (mínimo 1).';
+  const installmentsAfterCurrent = needsInstallments ? parseNumber(readText(values, 'remainingInstallments')) : null;
+  if (needsInstallments && (installmentsAfterCurrent === null || !Number.isInteger(installmentsAfterCurrent) || installmentsAfterCurrent < 0)) {
+    errors.remainingInstallments = 'Ingresa un número entero de cuotas (0 o más).';
   }
+  const remainingInstallments = !needsInstallments
+    ? SINGLE_PAYMENT_INSTALLMENTS
+    : installmentsAfterCurrent === null ? null : toPendingInstallments(installmentsAfterCurrent);
 
   const dueDate = parseDateOnly(readText(values, 'dueDate'));
   if (dueDate === null) errors.dueDate = 'Selecciona una fecha válida.';

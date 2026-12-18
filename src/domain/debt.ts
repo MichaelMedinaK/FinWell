@@ -23,6 +23,20 @@ export function usesInstallments(type: string): boolean {
   return (INSTALLMENT_DEBT_TYPES as readonly string[]).includes(type);
 }
 
+/*
+ * En el formulario, "Cuotas restantes" no incluye la cuota de la fecha límite (la actual); en la base
+ * `remainingInstallments` guarda todos los pagos pendientes, así que ambas cifras difieren en esa cuota.
+ */
+const CURRENT_INSTALLMENT = 1;
+
+export function toPendingInstallments(installmentsAfterCurrent: number): number {
+  return installmentsAfterCurrent + CURRENT_INSTALLMENT;
+}
+
+export function toInstallmentsAfterCurrent(pendingInstallments: number): number {
+  return Math.max(pendingInstallments - CURRENT_INSTALLMENT, 0);
+}
+
 // Se repite cada mes sin fecha de término (alquiler, luz…): el monto es la cuota mensual, no un saldo que baje.
 export function isRecurringDebt(type: string): boolean {
   return type === 'MONTHLY_RECURRING';

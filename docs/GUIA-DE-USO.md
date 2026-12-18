@@ -93,7 +93,7 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **filtro de mes** muestra el mes actual y los tres siguientes; el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
+Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **selector de mes** (lista desplegable) va desde el mes actual hasta el mes de la última cuota pendiente (mínimo el mes actual y los tres siguientes); el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
 
 - **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
 - **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
@@ -126,11 +126,11 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 | Concepto | Sí | Elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres) |
 | Tipo | Sí | Deuda (un solo pago), Compra en cuotas, Tarjeta de crédito o **Pago mensual recurrente** (se repite cada mes sin fin: alquiler, luz, agua…) |
 | Monto total | Sí | Mayor a 0. En un pago mensual recurrente se llama **Monto mensual** |
-| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, mínimo 1. Con Deuda y Pago mensual recurrente el campo no aparece |
+| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, 0 o más, **sin contar la cuota de la fecha límite** (se suma sola: 3 cuotas restantes = la actual + 3, es decir 4 pagos). Con Deuda y Pago mensual recurrente el campo no aparece |
 | Fecha límite de pago | Sí | Próximo vencimiento. **El mes de esta fecha define en qué mes cuenta el pago**: una tarjeta con vencimiento el mes próximo se suma a los gastos de ese mes y no a los del actual (el formulario te lo indica al elegir la fecha) |
 
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
-- La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ cuotas restantes*.
+- La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ pagos pendientes* (la cuota actual + las cuotas restantes).
 - La tarjeta **Carga de deudas** cuenta cada cuota en el mes de su vencimiento: las cuotas restantes ocupan meses consecutivos desde esa fecha, un pago ya vencido cuenta en el mes actual y un pago recurrente cuenta cada mes. Además muestra lo **ya comprometido para el próximo mes** y qué porcentaje de tu ingreso representa.
 - Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** del Resumen (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas y en el resumen por mes de **Deudas**.
 - Si el monto cambia (por ejemplo, sube el alquiler), abre la fila y usa **Editar** para cambiar el monto, el vencimiento o las cuotas.

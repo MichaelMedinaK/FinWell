@@ -3,7 +3,7 @@
 import { Loader2, Plus, Save } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
 import { monthsBetween, parseDateOnly, toDateKey, today } from '@/domain/dates';
-import { DEBT_TYPE_LABELS, DEBT_TYPES, isDebtType, isRecurringDebt, usesInstallments, type DebtRecord, type DebtType } from '@/domain/debt';
+import { DEBT_TYPE_LABELS, DEBT_TYPES, isDebtType, isRecurringDebt, toInstallmentsAfterCurrent, toPendingInstallments, usesInstallments, type DebtRecord, type DebtType } from '@/domain/debt';
 import { FIXED_DEBT_CONCEPTS, isNewCustomConcept, normalizeConceptName } from '@/domain/debt-concept';
 import { cn } from '@/lib/cn';
 import { formatMonthYear } from '@/lib/format';
@@ -24,6 +24,13 @@ function describeDueMonth(dueDate: Date): string {
   return `Cuenta en los gastos de ${monthName}.`;
 }
 
+function describeInstallments(installmentsAfterCurrent: string): string {
+  const count = Number(installmentsAfterCurrent);
+  if (installmentsAfterCurrent.trim() === '' || !Number.isInteger(count) || count < 0) return 'Sin contar la cuota de la fecha límite.';
+  const total = toPendingInstallments(count);
+  return `Cuota actual + ${count}: ${total} ${total === 1 ? 'pago' : 'pagos'} en total.`;
+}
+
 interface DebtFormProps {
   customConcepts: readonly string[];
   debt?: EditableDebt;
@@ -42,6 +49,8 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   const [dueDate, setDueDate] = useState(debt ? toDateKey(debt.dueDate) : '');
   const parsedDueDate = parseDateOnly(dueDate);
   const dueMonthHint = parsedDueDate ? describeDueMonth(parsedDueDate) : undefined;
+  const [installmentsAfterCurrent, setInstallmentsAfterCurrent] = useState(debt ? String(toInstallmentsAfterCurrent(debt.remainingInstallments)) : '');
+  const installmentsHint = describeInstallments(installmentsAfterCurrent);
   useEffect(() => {
     if (state.status === 'success') onSaved?.();
   }, [state, onSaved]);
@@ -108,8 +117,20 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
           <input id="totalAmount" name="totalAmount" type="number" inputMode="decimal" min="0" step="any" className="form-input" required defaultValue={debt?.totalAmount} aria-invalid={Boolean(errors.totalAmount)} />
         </FormField>
         {hasInstallments && (
-          <FormField label="Cuotas restantes" htmlFor="remainingInstallments" error={errors.remainingInstallments}>
-            <input id="remainingInstallments" name="remainingInstallments" type="number" inputMode="numeric" min="1" step="1" className="form-input" required defaultValue={debt?.remainingInstallments} aria-invalid={Boolean(errors.remainingInstallments)} />
+          <FormField label="Cuotas restantes" htmlFor="remainingInstallments" error={errors.remainingInstallments} hint={installmentsHint}>
+            <input
+              id="remainingInstallments"
+              name="remainingInstallments"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              step="1"
+              className="form-input"
+              required
+              value={installmentsAfterCurrent}
+              onChange={(event) => setInstallmentsAfterCurrent(event.target.value)}
+              aria-invalid={Boolean(errors.remainingInstallments)}
+            />
           </FormField>
         )}
       </div>

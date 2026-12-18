@@ -28,8 +28,10 @@ export function sumMonthlyInstallments(debts: readonly InstallmentSource[], refe
   return debts.reduce((total, debt) => (isInstallmentDueInMonth(debt, referenceDay, monthOffset) ? total + estimateInstallmentAmount(debt) : total), 0);
 }
 
-// Mes actual más los tres siguientes: alcance de la proyección de deudas.
+// Mínimo de la proyección de deudas: mes actual más los tres siguientes.
 export const DEBT_PROJECTION_MONTHS = 4;
+// Tope para que una deuda con muchas cuotas no genere una lista de meses interminable.
+export const MAX_DEBT_PROJECTION_MONTHS = 60;
 
 export interface ProjectionMonth {
   offset: number;
@@ -37,15 +39,22 @@ export interface ProjectionMonth {
   start: Date;
 }
 
-export function listProjectionMonths(referenceDay: Date): ProjectionMonth[] {
-  return Array.from({ length: DEBT_PROJECTION_MONTHS }, (_, offset) => {
+// La proyección se extiende hasta el mes de la última cuota pendiente (los recurrentes no la alargan).
+export function countProjectionMonths(debts: readonly InstallmentSource[], referenceDay: Date): number {
+  const lastInstallmentMonths = debts
+    .filter((debt) => !isRecurringDebt(debt.type))
+    .map((debt) => Math.max(monthsBetween(referenceDay, debt.dueDate), 0) + debt.remainingInstallments);
+  return Math.min(Math.max(DEBT_PROJECTION_MONTHS, ...lastInstallmentMonths), MAX_DEBT_PROJECTION_MONTHS);
+}
+
+export function listProjectionMonths(referenceDay: Date, monthCount: number = DEBT_PROJECTION_MONTHS): ProjectionMonth[] {
+  return Array.from({ length: monthCount }, (_, offset) => {
     const start = startOfMonthOffset(referenceDay, offset);
     return { offset, key: toMonthKey(start), start };
   });
 }
 
-export function resolveProjectionMonth(monthKey: unknown, referenceDay: Date): ProjectionMonth {
-  const months = listProjectionMonths(referenceDay);
+export function resolveProjectionMonth(monthKey: unknown, months: readonly ProjectionMonth[]): ProjectionMonth {
   return months.find((month) => month.key === monthKey) ?? months[0];
 }
 

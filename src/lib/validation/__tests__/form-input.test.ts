@@ -22,10 +22,16 @@ describe('parseDebtInput', () => {
         name: 'Tarjeta Visa',
         type: 'CREDIT_CARD',
         totalAmount: 450000,
-        remainingInstallments: 6,
+        remainingInstallments: 7,
         dueDate: new Date('2026-10-25T00:00:00.000Z'),
       },
     });
+  });
+
+  it('adds the current installment to the remaining installments entered', () => {
+    const result = parseDebtInput({ ...validValues, type: 'INSTALLMENT_PURCHASE', remainingInstallments: '0' });
+    expect(result.success && result.data.remainingInstallments).toBe(1);
+    expect(parseDebtInput({ ...validValues, remainingInstallments: '-1' }).success).toBe(false);
   });
 
   it('reports every invalid field', () => {

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { today } from '@/domain/dates';
-import { listProjectionMonths, resolveProjectionMonth, summarizeMonthlyDebtProgress } from '@/domain/financial-health';
+import { countProjectionMonths, listProjectionMonths, resolveProjectionMonth, summarizeMonthlyDebtProgress } from '@/domain/financial-health';
 import { formatCurrency, formatMonthName } from '@/lib/format';
 import { DebtList } from '@/components/debts/DebtList';
 import { DebtActions } from '@/components/debts/DebtActions';
-import { DebtMonthFilter } from '@/components/debts/DebtMonthFilter';
+import { DebtMonthSelect } from '@/components/debts/DebtMonthSelect';
 import { requireCompleteUser } from '@/server/auth/session';
 import { listCustomDebtConcepts, listDebtsWithDueInfo, sumDebtPaymentsInMonth } from '@/server/services/debt-service';
 import { listPersonalRecords } from '@/server/services/personal-record-service';
@@ -16,14 +16,15 @@ export const metadata: Metadata = { title: 'Deudas' };
 export default async function DebtsPage({ searchParams }: { searchParams: Promise<{ mes?: string | string[] }> }) {
   const user = await requireCompleteUser();
   const referenceDay = today();
-  const month = resolveProjectionMonth((await searchParams).mes, referenceDay);
-  const [debts, personal, customConcepts, monthPayments] = await Promise.all([
+  const [debts, personal, customConcepts] = await Promise.all([
     listDebtsWithDueInfo(user.id, referenceDay),
     listPersonalRecords(user.id),
     listCustomDebtConcepts(user.id),
-    sumDebtPaymentsInMonth(user.id, month.start),
   ]);
   const pendingDebts = debts.filter((debt) => !debt.paidAt);
+  const months = listProjectionMonths(referenceDay, countProjectionMonths(pendingDebts, referenceDay));
+  const month = resolveProjectionMonth((await searchParams).mes, months);
+  const monthPayments = await sumDebtPaymentsInMonth(user.id, month.start);
   const progress = summarizeMonthlyDebtProgress(debts, monthPayments, referenceDay, month.offset);
   const monthName = formatMonthName(month.start);
   const creditCardCount = pendingDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
@@ -34,7 +35,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
       <DebtActions customConcepts={customConcepts} />
 
       <section className="space-y-2" aria-labelledby="debt-month-heading">
-        <DebtMonthFilter months={listProjectionMonths(referenceDay)} selectedKey={month.key} />
+        <DebtMonthSelect months={months} selectedKey={month.key} />
         <div className="card space-y-2 p-3 md:p-3">
           <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
             <div>
