@@ -90,9 +90,9 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 - **Dashboard**: balance actual, entradas/salidas del día y del mes, gráficos de 7 días y 6 meses, y "Carga de deudas" (cuotas / ingreso) si el usuario indicó su ingreso.
 - **Movimientos**: registro y eliminación de entradas y salidas, con tipos configurables.
 - **Administración** (`/admin`, solo rol ADMIN): tipos de ingreso/gasto y roles de usuario.
-- **Deudas**: botones **Ingresar deuda** / **Ingresar cobro**, tabla ordenada por fecha límite, tipos Deuda / Compra en cuotas / Tarjeta de crédito (las cuotas solo aplican a los dos últimos), conceptos precargados y propios, y marcar como pagada.
+- **Deudas**: botones compactos **+ Deuda** / **+ Cobro**, un solo resumen del mes (total, "N deudas · N tarjetas" y avance), lista compacta de 2 líneas por deuda (concepto, tipo y vencimiento, monto y estado) con ✓ para marcar como pagada; al tocar una fila se abre el detalle (bottom sheet en móvil, modal en escritorio) con cuotas, editar, eliminar y **Marcar como pagada**. Tipos Deuda / Compra en cuotas / Tarjeta de crédito / Pago mensual recurrente y conceptos precargados y propios.
 - **Cobros y notas**: dinero que te deben y recordatorios privados, con avisos en Alertas.
-- **Alertas**: deudas que vencen en los próximos 5 días (y las ya vencidas), con marca leída / no leída y contador de no leídas en la navegación.
+- **Alertas**: lista única de avisos (deudas que vencen en 5 días o vencidas, cobros, notas, saldos y solicitudes de amistad) con punto de no leída, ✓ por aviso y **Marcar todas como leídas**; las leídas se atenúan. El contador de no leídas aparece solo en la pestaña Alertas de la barra inferior.
 - **Amigos**: conexión por solicitud (se acepta en la app), resumen compartido de solo lectura (dinero y deuda total, solo si cada persona lo activa) y gastos en común con cálculo de quién le debe a quién.
 - **PWA**: manifest instalable y service worker (activo en `npm run build && npm start`). Solo cachea recursos estáticos; las páginas con datos privados no se guardan en el dispositivo.
 

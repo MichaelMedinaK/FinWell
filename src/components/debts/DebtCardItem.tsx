@@ -44,7 +44,7 @@ export function DebtCardItem({ debt, customConcepts }: { debt: DebtWithDueInfo; 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-900" title={debt.name}>{debt.name}</span>
           <span className="block truncate text-[11px] leading-4 text-slate-500 md:text-xs" title={`${typeLabel} · Vence ${formatDate(debt.dueDate)}${hasInstallments ? ` · ${installments} restantes` : ''}`}>
-            <span className="md:hidden">{shortType} · {shortDate}</span>
+            <span className="md:hidden">{shortType} · Vence {shortDate}</span>
             <span className="hidden md:inline">{typeLabel} · Vence {shortDate}</span>
             {hasInstallments && ` · ${installments}`}
           </span>
