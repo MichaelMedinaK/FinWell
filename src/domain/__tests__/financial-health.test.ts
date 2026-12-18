@@ -79,14 +79,14 @@ describe('classifyDebtLoad', () => {
 });
 
 describe('projection months', () => {
-  it('lists the current month and the next three months', () => {
-    expect(listProjectionMonths(REFERENCE_DAY).map((month) => month.key)).toEqual(['2026-12', '2027-01', '2027-02', '2027-03']);
+  it('lists the current month and the next six months', () => {
+    expect(listProjectionMonths(REFERENCE_DAY).map((month) => month.key)).toEqual(['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06']);
   });
 
   it('extends the projection to the month of the last pending installment', () => {
-    const loan = debt({ remainingInstallments: 4, dueDate: new Date(Date.UTC(2027, 0, 10)) });
+    const loan = debt({ remainingInstallments: 8, dueDate: new Date(Date.UTC(2027, 0, 10)) });
     const rent = debt({ type: 'MONTHLY_RECURRING', dueDate: new Date(Date.UTC(2027, 0, 5)) });
-    expect(countProjectionMonths([loan, rent], REFERENCE_DAY)).toBe(5);
+    expect(countProjectionMonths([loan, rent], REFERENCE_DAY)).toBe(9);
     expect(countProjectionMonths([rent], REFERENCE_DAY)).toBe(DEBT_PROJECTION_MONTHS);
     expect(countProjectionMonths([debt({ remainingInstallments: 500 })], REFERENCE_DAY)).toBe(MAX_DEBT_PROJECTION_MONTHS);
   });
@@ -94,7 +94,7 @@ describe('projection months', () => {
   it('falls back to the current month for missing or out-of-range months', () => {
     const months = listProjectionMonths(REFERENCE_DAY);
     expect(resolveProjectionMonth('2027-02', months).offset).toBe(2);
-    expect(resolveProjectionMonth('2027-04', months).offset).toBe(0);
+    expect(resolveProjectionMonth('2027-07', months).offset).toBe(0);
     expect(resolveProjectionMonth(undefined, months).offset).toBe(0);
   });
 });

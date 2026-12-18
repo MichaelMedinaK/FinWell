@@ -28,8 +28,8 @@ export function sumMonthlyInstallments(debts: readonly InstallmentSource[], refe
   return debts.reduce((total, debt) => (isInstallmentDueInMonth(debt, referenceDay, monthOffset) ? total + estimateInstallmentAmount(debt) : total), 0);
 }
 
-// Mínimo de la proyección de deudas: mes actual más los tres siguientes.
-export const DEBT_PROJECTION_MONTHS = 4;
+// Mínimo de la proyección de deudas: mes actual más los seis siguientes.
+export const DEBT_PROJECTION_MONTHS = 7;
 // Tope para que una deuda con muchas cuotas no genere una lista de meses interminable.
 export const MAX_DEBT_PROJECTION_MONTHS = 60;
 

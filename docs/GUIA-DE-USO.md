@@ -93,7 +93,7 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **selector de mes** (lista desplegable) va desde el mes actual hasta el mes de la última cuota pendiente (mínimo el mes actual y los tres siguientes); el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
+Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **selector de mes** (lista desplegable) va desde el mes actual hasta el mes de la última cuota pendiente (mínimo el mes actual y los seis siguientes); el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
 
 - **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
 - **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
