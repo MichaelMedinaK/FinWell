@@ -4,8 +4,7 @@ import { Loader2, Plus, Save } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
 import { monthsBetween, parseDateOnly, parseMonthKey, startOfMonthOffset, toDateKey, toMonthKey, today } from '@/domain/dates';
 import { isRecurringDebt, usesInstallments, type DebtType } from '@/domain/debt';
-import { FIXED_DEBT_CONCEPTS, isNewCustomConcept, normalizeConceptName } from '@/domain/debt-concept';
-import { laterMonth, monthStart, roundMoney, toPlanRows, type DebtView } from '@/domain/debt-schedule';
+import { laterMonth, listPendingInstallments, monthStart, roundMoney, toPlanRows, type DebtView } from '@/domain/debt-schedule';
 import { cn } from '@/lib/cn';
 import { formatMonthYear } from '@/lib/format';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
@@ -13,6 +12,8 @@ import { createDebtAction, updateDebtAction } from '@/server/actions/debt-action
 import { FormField } from '@/components/ui/FormField';
 import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
+import { ConceptCombobox } from './ConceptCombobox';
+import { MonthlyAmountsEditor } from './MonthlyAmountsEditor';
 import { PaymentPlanEditor, toPlanAmount, type PlanRow } from './PaymentPlanEditor';
 
 const END_MONTH_OPTIONS = 60;
@@ -50,6 +51,15 @@ function initialPlanRows(debt: DebtView | undefined): PlanRow[] {
     .filter((row) => !row.paidAt && row.amount > row.paidAmount)
     .sort((first, second) => first.month.getTime() - second.month.getTime())
     .map((row) => ({ month: toMonthKey(row.month), amount: String(roundMoney(row.amount - row.paidAmount)) }));
+}
+
+function initialMonthAmounts(debt: DebtView | undefined): Record<string, string> {
+  if (!debt || !isRecurringDebt(debt.type)) return {};
+  return Object.fromEntries(
+    (debt.months ?? [])
+      .filter((row) => !row.paidAt && row.amount !== debt.totalAmount)
+      .map((row) => [toMonthKey(row.month), String(roundMoney(row.amount - row.paidAmount))]),
+  );
 }
 
 // Si cambia el mes del primer pago, el plan completo se mueve con él.
@@ -109,6 +119,7 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   const [planRows, setPlanRows] = useState<PlanRow[]>(() => initialPlanRows(debt));
   const [duration, setDuration] = useState<Duration>(debt?.endMonth ? 'until' : 'forever');
   const [endMonth, setEndMonth] = useState(debt?.endMonth ? toMonthKey(debt.endMonth) : '');
+  const [monthAmounts, setMonthAmounts] = useState(() => initialMonthAmounts(debt));
   const paidMonths = (debt?.months ?? [])
     .filter((row) => row.paidAt)
     .sort((first, second) => first.month.getTime() - second.month.getTime())
@@ -142,13 +153,25 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
     if (paidMonths.length === 0) setPlanRows((rows) => alignPlan(rows, date));
   }
 
-  const suggestions = [
-    ...FIXED_DEBT_CONCEPTS.map((concept) => ({ concept, isCustom: false })),
-    ...customConcepts.filter((concept) => isNewCustomConcept(concept, [])).map((concept) => ({ concept, isCustom: true })),
-  ];
-  const serializedPlan = JSON.stringify(
-    planRows.filter((row) => toPlanAmount(row.amount) > 0).map((row) => ({ month: row.month, amount: toPlanAmount(row.amount) })),
-  );
+  const hasMonthlyAmounts = isRecurring && duration === 'until';
+  const monthlyRows = hasMonthlyAmounts && parsedDueDate
+    ? listPendingInstallments({
+        type,
+        totalAmount: 0,
+        remainingInstallments: 1,
+        dueDate: parsedDueDate,
+        endMonth: parseMonthKey(selectedEndMonth),
+        months: (debt?.months ?? []).filter((row) => row.paidAt),
+      }, today()).map((installment) => {
+        const key = toMonthKey(installment.month);
+        const value = monthAmounts[key] ?? totalAmount;
+        return { key, month: installment.month, dueDate: installment.dueDate, value, amount: toPlanAmount(value) || toPlanAmount(totalAmount) };
+      })
+    : [];
+  const planEntries = hasMonthlyAmounts
+    ? monthlyRows.map((row) => ({ month: row.key, amount: row.amount }))
+    : planRows.map((row) => ({ month: row.month, amount: toPlanAmount(row.amount) }));
+  const serializedPlan = JSON.stringify(planEntries.filter((entry) => entry.amount > 0));
   const assigned = roundMoney(planRows.reduce((sum, row) => sum + toPlanAmount(row.amount), 0));
   const exceedsBalance = isPlan && toPlanAmount(totalAmount) > 0 && assigned > toPlanAmount(totalAmount);
 
@@ -156,44 +179,10 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
     <form ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
       <h2 className="font-semibold text-slate-900">{isEditing ? 'Editar deuda' : 'Nueva deuda o gasto'}</h2>
       <input type="hidden" name="type" value={type} />
-      {isPlan && <input type="hidden" name="plan" value={serializedPlan} />}
+      {(isPlan || hasMonthlyAmounts) && <input type="hidden" name="plan" value={serializedPlan} />}
 
-      <FormField label="Concepto" htmlFor="name" error={errors.name} hint="Elige uno o escribe uno nuevo; los nuevos solo los ves tú.">
-        <div className="mb-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto" role="group" aria-label="Conceptos sugeridos">
-          {suggestions.map(({ concept, isCustom }) => {
-            const selected = normalizeConceptName(name).toLocaleLowerCase('es') === concept.toLocaleLowerCase('es');
-            return (
-              <button
-                key={`${isCustom ? 'custom' : 'fixed'}-${concept}`}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setName(concept)}
-                className={cn(
-                  'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  selected
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
-                    : isCustom
-                      ? 'border-sky-500 bg-surface text-slate-700 hover:bg-sky-50'
-                      : 'border-slate-300 bg-surface text-slate-700 hover:bg-slate-100',
-                )}
-              >
-                {concept}
-              </button>
-            );
-          })}
-        </div>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          className="form-input"
-          placeholder="Ej: Tarjeta Visa"
-          maxLength={80}
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          aria-invalid={Boolean(errors.name)}
-        />
+      <FormField label="Concepto" htmlFor="name" error={errors.name} hint="Busca en la lista o escribe uno nuevo; los nuevos solo los ves tú.">
+        <ConceptCombobox id="name" value={name} customConcepts={customConcepts} invalid={Boolean(errors.name)} onChange={setName} />
       </FormField>
 
       <ChoiceGroup legend="¿Cómo se paga?" name="mode" options={PAYMENT_MODES} value={mode} onChange={setMode} />
@@ -231,7 +220,19 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
               </select>
             </FormField>
           )}
-          {isEditing && <p className="text-xs text-slate-500">Los meses con un monto propio o ya pagados no cambian.</p>}
+          {hasMonthlyAmounts && (
+            <MonthlyAmountsEditor
+              rows={monthlyRows}
+              placeholder={totalAmount}
+              error={errors.plan}
+              onChange={(key, value) => setMonthAmounts((amounts) => ({ ...amounts, [key]: value }))}
+            />
+          )}
+          {isEditing && (
+            <p className="text-xs text-slate-500">
+              {hasMonthlyAmounts ? 'Los meses ya pagados no cambian.' : 'Los meses con un monto propio o ya pagados no cambian.'}
+            </p>
+          )}
         </div>
       )}
 

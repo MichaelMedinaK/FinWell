@@ -52,6 +52,11 @@ describe('parseDebtInput', () => {
     expect(forever.success && forever.data.endMonth).toBeNull();
   });
 
+  it('keeps the monthly amounts of an expense with an end, even above the monthly amount', () => {
+    const result = parseDebtInput({ ...recurring, duration: 'until', endMonth: '2027-03', plan: plan(['2026-11', 900000]) });
+    expect(result.success && result.data.plan).toEqual([{ month: new Date('2026-11-01T00:00:00.000Z'), amount: 900000 }]);
+  });
+
   it('rejects a missing or too early last month', () => {
     for (const endMonth of ['', '2026-08']) {
       const result = parseDebtInput({ ...recurring, duration: 'until', endMonth });

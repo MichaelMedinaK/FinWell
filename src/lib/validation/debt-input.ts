@@ -14,7 +14,7 @@ export interface DebtInput {
   dueDate: Date;
   /** Último mes de un pago mensual recurrente; null = sin fecha de fin. */
   endMonth: Date | null;
-  /** Meses pendientes del plan de una compra en cuotas o tarjeta. */
+  /** Montos por mes: el plan de una compra o tarjeta, o los meses de un gasto mensual con fecha de fin. */
   plan: PlannedMonth[];
 }
 
@@ -70,7 +70,8 @@ export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInpu
   if (dueDate === null) errors.dueDate = 'Selecciona una fecha válida.';
 
   let endMonth: Date | null = null;
-  if (isRecurringDebt(type) && readText(values, 'duration') === 'until') {
+  const hasEndMonth = isRecurringDebt(type) && readText(values, 'duration') === 'until';
+  if (hasEndMonth) {
     endMonth = parseMonthKey(readText(values, 'endMonth'));
     if (endMonth === null) errors.endMonth = 'Elige el último mes.';
     // El mes anterior al vencimiento es válido: significa que ya no quedan pagos.
@@ -78,9 +79,10 @@ export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInpu
   }
 
   let plan: PlannedMonth[] = [];
-  if (isDebtType(type) && usesInstallments(type)) {
+  if (isDebtType(type) && (usesInstallments(type) || hasEndMonth)) {
     const parsed = parsePlan(readText(values, 'plan'));
-    const planError = validatePlan(parsed, totalAmount, dueDate);
+    // En un gasto mensual el monto es por mes, así que los meses no tienen un saldo que respetar.
+    const planError = validatePlan(parsed, hasEndMonth ? null : totalAmount, dueDate);
     if (planError) errors.plan = planError;
     plan = parsed ?? [];
   }

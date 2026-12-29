@@ -53,6 +53,26 @@ describe('gasto mensual', () => {
     expect(perMonth(rent())).toEqual([100, 100, 100, 100]);
   });
 
+  it('guarda al cargar o editar solo los meses con un monto distinto al mensual', () => {
+    const input = { type: 'MONTHLY_RECURRING', totalAmount: 100, dueDate: date('2026-12-10'), endMonth: month('2027-02') };
+    const plan = [
+      { month: month('2026-12'), amount: 100 },
+      { month: month('2027-01'), amount: 150 },
+      { month: month('2027-02'), amount: 80 },
+    ];
+    const created = apply(rent(), buildDebtState(null, { ...input, plan }, REFERENCE_DAY));
+    expect(created.months).toMatchObject([{ month: month('2027-01') }, { month: month('2027-02') }]);
+    expect(perMonth(created)).toEqual([100, 150, 80, 0]);
+
+    const paid = apply(created, checkDebtMonth(created, month('2026-12'), REFERENCE_DAY, REFERENCE_DAY));
+    const edited = apply(paid, buildDebtState(paid, {
+      ...input,
+      plan: [{ month: month('2026-12'), amount: 999 }, { month: month('2027-01'), amount: 100 }],
+    }, REFERENCE_DAY));
+    expect(edited.months).toHaveLength(2);
+    expect(perMonth(edited)).toEqual([0, 100, 80, 0]);
+  });
+
   it('cambia solo un mes sin afectar los demás', () => {
     const debt = rent();
     const changed = apply(debt, setRecurringAmount(debt, month('2027-01'), 150, 'single', REFERENCE_DAY));

@@ -343,6 +343,23 @@ export interface DebtPlanInput {
   plan: readonly PlannedMonth[];
 }
 
+// En un gasto mensual un mes solo necesita fila propia si difiere del monto mensual; los pagados no cambian.
+function withMonthAmounts(
+  rows: readonly DebtMonthRecord[],
+  amounts: readonly PlannedMonth[],
+  monthlyAmount: number,
+): DebtMonthRecord[] {
+  let result = [...rows];
+  for (const { month, amount } of amounts) {
+    const row = findRow(result, month);
+    if (row?.paidAt) continue;
+    result = result.filter((item) => item !== row);
+    if (row && row.paidAmount > 0) result.push({ ...row, amount: roundMoney(row.paidAmount + amount) });
+    else if (amount !== monthlyAmount) result.push(newRow(month, amount));
+  }
+  return result;
+}
+
 /*
  * Estado a guardar al crear o editar. Los meses pagados nunca cambian; devuelve null si el plan
  * intenta asignar un monto a uno de ellos.
@@ -357,7 +374,8 @@ export function buildDebtState(existing: ScheduledDebt | null, input: DebtPlanIn
   if (isRecurringDebt(input.type)) {
     const keepsOverrides = existing !== null && isRecurringDebt(existing.type);
     const rows = keepsOverrides ? previous : previous.filter((row) => row.paidAt);
-    return { ...base, endMonth: input.endMonth, remainingInstallments: 1, months: keepUntil(rows, input.endMonth) };
+    const months = keepUntil(withMonthAmounts(rows, input.plan, input.totalAmount), input.endMonth);
+    return { ...base, endMonth: input.endMonth, remainingInstallments: 1, months };
   }
 
   if (!usesInstallments(input.type)) {

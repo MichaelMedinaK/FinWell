@@ -85,7 +85,7 @@ export function DebtSchedule({ debt, onEditPlan }: { debt: DebtView; onEditPlan:
   const [editingMonth, setEditingMonth] = useState<string | null>(null);
   const isRecurring = isRecurringDebt(debt.type);
   const installments = listPendingInstallments(debt, today());
-  const pending = isRecurring ? installments.slice(0, RECURRING_PREVIEW_MONTHS) : installments;
+  const pending = isRecurring && !debt.endMonth ? installments.slice(0, RECURRING_PREVIEW_MONTHS) : installments;
   const paid = (debt.months ?? [])
     .filter((row) => row.paidAt)
     .sort((first, second) => first.month.getTime() - second.month.getTime())

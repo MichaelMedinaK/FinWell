@@ -118,6 +118,8 @@ Pulsa **+ Cobro** para anotar dinero que te deben a ti. No hay que elegir entre 
 
 Puedes **Registrar abono** cuando te paguen una parte: escribe el monto y el saldo pendiente baja (la tarjeta muestra *Abonado X de Y*). Un abono no puede superar el saldo; al completarlo, el cobro queda **saldado**. También puedes **Marcar como saldado** de una vez, y **Volver a pendiente** si fue un error. Con el lápiz de la tarjeta puedes **editar** la referencia, el monto, la fecha y las notas (el monto no puede quedar bajo lo ya abonado). Se conserva el registro hasta que lo elimines con la papelera. Estos compromisos no modifican el balance ni el cálculo de carga de deudas; registra el ingreso o gasto en **Movimientos** cuando el dinero realmente cambie de manos. Evita registrar una misma deuda tanto aquí como en cuotas.
 
+Los cobros saldados no se muestran: pulsa **Mostrar saldados** para ver el historial.
+
 ### Notas y recordatorios
 
 En **Notas y recordatorios**, pulsa **Añadir nota** y escribe, por ejemplo, "Derek me pagó por Mercado Pago". Puedes añadir una fecha en **Recordar el**, o guardar solo el texto. Las notas y los compromisos con fecha aparecen en **Alertas** desde cinco días antes y permanecen mientras estén pendientes, incluso si su fecha ya pasó. No se envían notificaciones fuera de la app.
@@ -128,19 +130,21 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
-| Concepto | Sí | Elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres) |
+| Concepto | Sí | Lista desplegable con buscador: elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres). Escribir *master* o *visa* sugiere **Tarjeta de crédito** |
 | ¿Cómo se paga? | Sí | **Una vez**, **Cada mes** (se repite: alquiler, luz, gimnasio…) o **En cuotas** (plan de pagos; marca **Es una tarjeta de crédito** si corresponde) |
 | Monto | Sí | Mayor a 0. Se llama **Monto mensual** en un gasto de cada mes y **Total que debo** en un plan |
 | Fecha | Sí | Fecha límite, próximo vencimiento o primer pago. **Su mes define en qué mes cuenta**: una tarjeta que vence el mes próximo suma a los gastos de ese mes y no a los del actual |
 | ¿Hasta cuándo? | Solo en Cada mes | **Sin fecha de fin** o **Hasta un mes** (eliges mes y año) |
 
-- Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
+- Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado en la lista (marcado como *Tuyo*) **solo para tu cuenta**; nadie más lo ve.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.
 
 ### Gastos que se repiten cada mes
 
-El monto se copia a todos los meses. Abre la fila para ver **Pagos mes a mes**:
+El monto se copia a todos los meses. Si el monto varía (por ejemplo, el resumen de la tarjeta), elige **Hasta un mes**: aparece **Monto de cada mes**, con la fecha de pago de cada uno, para escribir lo que toca pagar en cada mes y ver el total. La fecha es el mismo día todos los meses y los campos vacíos usan el monto mensual. También puedes cambiarlos después con **Editar**.
+
+Abre la fila para ver **Pagos mes a mes**:
 
 - **Cambiar un mes**: toca su monto y elige **Solo este mes** (los demás no cambian) o **De este mes en adelante** (los meses anteriores conservan su monto).
 - **Pagar un mes**: usa su **✓**. El vencimiento pasa solo al mes siguiente. Puedes deshacerlo con la flecha circular.

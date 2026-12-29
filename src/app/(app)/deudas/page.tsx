@@ -32,6 +32,8 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const pendingMonthDebts = [...new Map(monthDebts.filter((payment) => !payment.isPaid).map(({ debt }) => [debt.id, debt])).values()];
   const creditCardCount = pendingMonthDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
   const debtCount = pendingMonthDebts.length - creditCardCount;
+  const openPersonalDebts = personal.debts.filter((debt) => !debt.settled);
+  const settledPersonalDebts = personal.debts.filter((debt) => debt.settled);
 
   return (
     <div className="space-y-3">
@@ -71,8 +73,17 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
       <div className="grid items-start gap-3 border-t border-slate-200 pt-3 lg:grid-cols-2">
         <section id="cobros" className="min-w-0 scroll-mt-16 space-y-2" aria-labelledby="personal-debts-heading">
           <h2 id="personal-debts-heading" className="font-semibold text-slate-900">Cobros y compromisos</h2>
-          {personal.debts.length === 0 && <p className="text-sm text-slate-500">Sin compromisos personales.</p>}
-          <PersonalRecordsList debts={personal.debts} notes={[]} />
+          {openPersonalDebts.length === 0 && <p className="text-sm text-slate-500">Sin compromisos pendientes.</p>}
+          <PersonalRecordsList debts={openPersonalDebts} notes={[]} />
+          {settledPersonalDebts.length > 0 && (
+            <details className="group space-y-3">
+              <summary className="cursor-pointer rounded-lg py-1 text-sm font-medium text-slate-500 hover:text-slate-700">
+                <span className="group-open:hidden">Mostrar saldados ({settledPersonalDebts.length})</span>
+                <span className="hidden group-open:inline">Ocultar saldados</span>
+              </summary>
+              <PersonalRecordsList debts={settledPersonalDebts} notes={[]} />
+            </details>
+          )}
         </section>
         <section id="notas" className="min-w-0 scroll-mt-16 space-y-2" aria-labelledby="personal-notes-heading">
           <h2 id="personal-notes-heading" className="font-semibold text-slate-900">Notas y recordatorios</h2>
