@@ -123,7 +123,7 @@ export function TransactionForm({ defaultDate, accounts, accountId, debts, subty
           label="Deuda o tarjeta que pagas"
           htmlFor="debtId"
           error={errors.debtId}
-          hint={debts.length === 0 ? 'Aún no tienes deudas agendadas: agrégalas en la sección Deudas.' : selectedDebt ? `Cuota aproximada: ${formatCurrency(selectedDebt.installmentAmount)}` : undefined}
+          hint={debts.length === 0 ? 'Aún no tienes deudas agendadas: agrégalas en la sección Deudas.' : selectedDebt ? `Próximo pago: ${formatCurrency(selectedDebt.installmentAmount)}` : undefined}
         >
           <select id="debtId" name="debtId" className="form-input" value={debtId} onChange={(event) => setDebtId(event.target.value)} aria-invalid={Boolean(errors.debtId)}>
             <option value="">Selecciona…</option>

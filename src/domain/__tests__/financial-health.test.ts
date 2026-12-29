@@ -4,6 +4,7 @@ import {
   classifyDebtLoad,
   countProjectionMonths,
   DEBT_PROJECTION_MONTHS,
+  listMonthlyDebtPayments,
   listProjectionMonths,
   MAX_DEBT_PROJECTION_MONTHS,
   resolveProjectionMonth,
@@ -96,6 +97,34 @@ describe('projection months', () => {
     expect(resolveProjectionMonth('2027-02', months).offset).toBe(2);
     expect(resolveProjectionMonth('2027-07', months).offset).toBe(0);
     expect(resolveProjectionMonth(undefined, months).offset).toBe(0);
+  });
+});
+
+describe('listMonthlyDebtPayments', () => {
+  const date = (year: number, month: number, day: number) => new Date(Date.UTC(year, month - 1, day));
+
+  it('projects the due date and installment of each debt into the selected month', () => {
+    const purchase = debt({ dueDate: date(2026, 12, 31) });
+    const rent = debt({ type: 'MONTHLY_RECURRING', totalAmount: 40000, remainingInstallments: 1, dueDate: date(2027, 1, 5) });
+
+    expect(listMonthlyDebtPayments([purchase, rent], REFERENCE_DAY, 2)).toMatchObject([
+      { debt: rent, dueDate: date(2027, 2, 5), amount: 40000, installmentsAfter: 0 },
+      { debt: purchase, dueDate: date(2027, 2, 28), amount: 100000, installmentsAfter: 0 },
+    ]);
+    expect(listMonthlyDebtPayments([purchase, rent], REFERENCE_DAY, 3)).toMatchObject([{ debt: rent }]);
+  });
+
+  it('keeps the real date of an overdue payment in the current month', () => {
+    const overdue = debt({ dueDate: date(2026, 10, 5) });
+    expect(listMonthlyDebtPayments([overdue], REFERENCE_DAY, 0)).toMatchObject([{ dueDate: date(2026, 10, 5), status: 'overdue', installmentsAfter: 2 }]);
+    expect(listMonthlyDebtPayments([overdue], REFERENCE_DAY, 1)).toMatchObject([{ dueDate: date(2027, 1, 5), installmentsAfter: 1 }]);
+  });
+
+  it('lists debts settled in the month after the pending ones', () => {
+    const settled = debt({ paidAt: date(2026, 12, 3), dueDate: date(2026, 12, 1) });
+    const pending = debt();
+    expect(listMonthlyDebtPayments([settled, pending], REFERENCE_DAY, 0).map((payment) => payment.debt)).toEqual([pending, settled]);
+    expect(listMonthlyDebtPayments([settled], REFERENCE_DAY, 1)).toEqual([]);
   });
 });
 

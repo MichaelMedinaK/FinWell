@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import {
   balanceReminderNotificationKey, debtNotificationKey, friendRequestNotificationKey,
-  personalDebtNotificationKey, personalNoteNotificationKey,
+  personalDebtNotificationKey, personalNoteNotificationKey, unplannedDebtNotificationKey,
 } from '@/domain/notification';
-import { formatShortDate } from '@/lib/format';
+import { formatCurrency, formatShortDate } from '@/lib/format';
 import { MarkAllReadButton } from '@/components/alerts/MarkAllReadButton';
 import { NotificationRow } from '@/components/alerts/NotificationRow';
 import { describeDaysUntilDue } from '@/components/debts/due-status-presentation';
@@ -14,13 +14,18 @@ export const metadata: Metadata = { title: 'Alertas' };
 
 export default async function AlertsPage() {
   const user = await requireCompleteUser();
-  const { debtAlerts, personal, balanceReminder, friendRequests, readKeys, unreadCount } = await getNotifications(user.id);
+  const { debtAlerts, unplannedDebts, personal, balanceReminder, friendRequests, readKeys, unreadCount } = await getNotifications(user.id);
   const notifications = [
     ...debtAlerts.map((debt) => ({
       key: debtNotificationKey(debt),
-      message: `${debt.name} ${describeDaysUntilDue(debt.daysUntilDue).toLowerCase()}`,
+      message: `${debt.name} ${describeDaysUntilDue(debt.daysUntilDue).toLowerCase()} · ${formatCurrency(debt.nextAmount ?? debt.totalAmount)}`,
       href: '/deudas',
       urgent: debt.daysUntilDue <= 0,
+    })),
+    ...unplannedDebts.map((debt) => ({
+      key: unplannedDebtNotificationKey(debt),
+      message: `Falta planificar ${formatCurrency(debt.unplanned)} de ${debt.name}`,
+      href: '/deudas',
     })),
     ...personal.debts.map((debt) => ({
       key: personalDebtNotificationKey(debt.id),

@@ -1,18 +1,56 @@
-import { parseDateOnly } from '@/domain/dates';
-import { isDebtType, toPendingInstallments, usesInstallments, type DebtType } from '@/domain/debt';
+import { monthsBetween, parseDateOnly, parseMonthKey, toMonthKey } from '@/domain/dates';
+import { isDebtType, isRecurringDebt, usesInstallments, type DebtType } from '@/domain/debt';
 import { normalizeConceptName } from '@/domain/debt-concept';
+import { roundMoney, type PlannedMonth } from '@/domain/debt-schedule';
 import { parseNumber, readText, type FieldErrors, type RawFormValues, type ValidationResult } from './form-values';
 
 const NAME_MAX_LENGTH = 80;
-// Las deudas sin cuotas se guardan como un único pago pendiente.
-const SINGLE_PAYMENT_INSTALLMENTS = 1;
+const MAX_PLAN_MONTHS = 120;
 
 export interface DebtInput {
   name: string;
   type: DebtType;
   totalAmount: number;
-  remainingInstallments: number;
   dueDate: Date;
+  /** Último mes de un pago mensual recurrente; null = sin fecha de fin. */
+  endMonth: Date | null;
+  /** Meses pendientes del plan de una compra en cuotas o tarjeta. */
+  plan: PlannedMonth[];
+}
+
+function parsePlanRow(value: unknown): PlannedMonth | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { month, amount } = value as { month?: unknown; amount?: unknown };
+  const parsedMonth = typeof month === 'string' ? parseMonthKey(month) : null;
+  if (parsedMonth === null || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return null;
+  return { month: parsedMonth, amount: roundMoney(amount) };
+}
+
+function parsePlan(serialized: string): PlannedMonth[] | null {
+  if (serialized === '') return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(serialized);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed) || parsed.length > MAX_PLAN_MONTHS) return null;
+
+  const rows: PlannedMonth[] = [];
+  for (const item of parsed) {
+    const row = parsePlanRow(item);
+    if (row === null || rows.some((other) => toMonthKey(other.month) === toMonthKey(row.month))) return null;
+    rows.push(row);
+  }
+  return rows;
+}
+
+function validatePlan(plan: PlannedMonth[] | null, totalAmount: number | null, dueDate: Date | null): string | undefined {
+  if (plan === null) return 'Revisa los meses del plan: cada uno necesita un monto mayor a 0.';
+  if (dueDate && plan.some(({ month }) => monthsBetween(dueDate, month) < 0)) return 'Hay meses anteriores al primer pago.';
+  const assigned = roundMoney(plan.reduce((total, row) => total + row.amount, 0));
+  if (totalAmount !== null && assigned > totalAmount) return 'El plan no puede superar el saldo que debes.';
+  return undefined;
 }
 
 export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInput> {
@@ -28,27 +66,28 @@ export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInpu
   const totalAmount = parseNumber(readText(values, 'totalAmount'));
   if (totalAmount === null || totalAmount <= 0) errors.totalAmount = 'Ingresa un monto mayor a 0.';
 
-  const needsInstallments = isDebtType(type) && usesInstallments(type);
-  const installmentsAfterCurrent = needsInstallments ? parseNumber(readText(values, 'remainingInstallments')) : null;
-  if (needsInstallments && (installmentsAfterCurrent === null || !Number.isInteger(installmentsAfterCurrent) || installmentsAfterCurrent < 0)) {
-    errors.remainingInstallments = 'Ingresa un número entero de cuotas (0 o más).';
-  }
-  const remainingInstallments = !needsInstallments
-    ? SINGLE_PAYMENT_INSTALLMENTS
-    : installmentsAfterCurrent === null ? null : toPendingInstallments(installmentsAfterCurrent);
-
   const dueDate = parseDateOnly(readText(values, 'dueDate'));
   if (dueDate === null) errors.dueDate = 'Selecciona una fecha válida.';
 
-  if (
-    Object.keys(errors).length > 0 ||
-    !isDebtType(type) ||
-    totalAmount === null ||
-    remainingInstallments === null ||
-    dueDate === null
-  ) {
+  let endMonth: Date | null = null;
+  if (isRecurringDebt(type) && readText(values, 'duration') === 'until') {
+    endMonth = parseMonthKey(readText(values, 'endMonth'));
+    if (endMonth === null) errors.endMonth = 'Elige el último mes.';
+    // El mes anterior al vencimiento es válido: significa que ya no quedan pagos.
+    else if (dueDate && monthsBetween(dueDate, endMonth) < -1) errors.endMonth = 'El último mes no puede ser anterior al próximo vencimiento.';
+  }
+
+  let plan: PlannedMonth[] = [];
+  if (isDebtType(type) && usesInstallments(type)) {
+    const parsed = parsePlan(readText(values, 'plan'));
+    const planError = validatePlan(parsed, totalAmount, dueDate);
+    if (planError) errors.plan = planError;
+    plan = parsed ?? [];
+  }
+
+  if (Object.keys(errors).length > 0 || !isDebtType(type) || totalAmount === null || dueDate === null) {
     return { success: false, errors };
   }
 
-  return { success: true, data: { name, type, totalAmount, remainingInstallments, dueDate } };
+  return { success: true, data: { name, type, totalAmount, dueDate, endMonth, plan } };
 }

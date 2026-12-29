@@ -2,29 +2,73 @@
 
 import { CreditCard, Landmark, Pencil, X } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
-import { getDebtTypeLabel, isRecurringDebt, usesInstallments, type DebtWithDueInfo } from '@/domain/debt';
-import { formatCurrency, formatDate, formatShortDate } from '@/lib/format';
+import { toMonthKey } from '@/domain/dates';
+import { getDebtTypeLabel, isRecurringDebt, usesInstallments } from '@/domain/debt';
+import type { DebtView } from '@/domain/debt-schedule';
+import type { MonthlyDebtPayment } from '@/domain/financial-health';
+import { formatCurrency, formatDate, formatMonthYear, formatShortDate } from '@/lib/format';
 import { deleteDebtAction } from '@/server/actions/debt-actions';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import { DebtPaidButton } from './DebtPaidButton';
 import { DebtForm } from './DebtForm';
+import { DebtSchedule } from './DebtSchedule';
 import { DebtStatus, describeInstallmentAmount, describeInstallments } from './debt-presentation';
 
-export function DebtCardItem({ debt, customConcepts }: { debt: DebtWithDueInfo; customConcepts: readonly string[] }) {
+interface DebtCardItemProps {
+  debt: DebtView;
+  /** En la vista por mes la fila muestra el pago de ese mes; el detalle sigue mostrando la deuda completa. */
+  payment?: MonthlyDebtPayment<DebtView>;
+  customConcepts: readonly string[];
+}
+
+export function DebtCardItem({ debt, payment, customConcepts }: DebtCardItemProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<'detail' | 'edit' | null>(null);
   const close = useCallback(() => dialogRef.current?.close(), []);
   const isPaid = Boolean(debt.paidAt);
   const isCard = debt.type === 'CREDIT_CARD';
+  const isRecurring = isRecurringDebt(debt.type);
   const hasInstallments = usesInstallments(debt.type);
+  const hasSchedule = hasInstallments || isRecurring;
   const Icon = isCard ? CreditCard : Landmark;
   const typeLabel = getDebtTypeLabel(debt.type);
-  const shortType = isCard ? 'Tarjeta' : debt.type === 'INSTALLMENT_PURCHASE' ? 'Compra' : isRecurringDebt(debt.type) ? 'Mensual' : typeLabel;
+  const shortType = isCard ? 'Tarjeta' : debt.type === 'INSTALLMENT_PURCHASE' ? 'Compra' : isRecurring ? 'Mensual' : typeLabel;
   const amount = formatCurrency(debt.totalAmount);
-  const shortDate = formatShortDate(debt.dueDate);
   const installments = `${debt.remainingInstallments} ${debt.remainingInstallments === 1 ? 'cuota' : 'cuotas'}`;
   const label = `Detalle de ${debt.name}`;
+  const rowDebt = payment
+    ? {
+        ...debt,
+        dueDate: payment.dueDate,
+        daysUntilDue: payment.daysUntilDue,
+        status: payment.status,
+        nextAmount: payment.amount,
+        paidAt: payment.isPaid ? (debt.paidAt ?? payment.dueDate) : null,
+      }
+    : debt;
+  const rowAmount = payment ? formatCurrency(payment.amount) : amount;
+  const shortDate = formatShortDate(rowDebt.dueDate);
+  let rowDetail: string | null = null;
+  if (payment) {
+    if (hasInstallments && !payment.isPaid) rowDetail = payment.installmentsAfter === 0 ? 'última cuota' : `quedan ${payment.installmentsAfter}`;
+  } else if (debt.unplanned > 0) {
+    rowDetail = `${formatCurrency(debt.unplanned)} sin planificar`;
+  } else if (hasInstallments) {
+    rowDetail = installments;
+  } else if (debt.endMonth) {
+    rowDetail = `hasta ${formatMonthYear(debt.endMonth)}`;
+  }
+
+  // En "Del mes" el ✓ paga ese mes; en "Todas", toda la deuda (un gasto mensual no tiene un total que saldar).
+  let rowCheck = <span className="w-9 shrink-0" aria-hidden />;
+  if (payment && !payment.isPaid) {
+    rowCheck = hasSchedule
+      ? <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly monthKey={toMonthKey(payment.month)} monthLabel={formatMonthYear(payment.month)} />
+      : <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly />;
+  } else if (!payment && !isPaid && !isRecurring) {
+    rowCheck = <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly />;
+  }
 
   return (
     <div className="flex items-center gap-1 px-2 md:gap-2 md:px-3">
@@ -43,18 +87,18 @@ export function DebtCardItem({ debt, customConcepts }: { debt: DebtWithDueInfo; 
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-900" title={debt.name}>{debt.name}</span>
-          <span className="block truncate text-[11px] leading-4 text-slate-500 md:text-xs" title={`${typeLabel} · Vence ${formatDate(debt.dueDate)}${hasInstallments ? ` · ${installments} restantes` : ''}`}>
+          <span className="block truncate text-[11px] leading-4 text-slate-500 md:text-xs" title={`${typeLabel} · Vence ${formatDate(rowDebt.dueDate)}${rowDetail ? ` · ${rowDetail}` : ''}`}>
             <span className="md:hidden">{shortType} · Vence {shortDate}</span>
             <span className="hidden md:inline">{typeLabel} · Vence {shortDate}</span>
-            {hasInstallments && ` · ${installments}`}
+            {rowDetail && ` · ${rowDetail}`}
           </span>
         </span>
         <span className="flex min-w-0 max-w-[43%] flex-col items-end">
-          <span className="max-w-full truncate text-sm font-bold tabular-nums text-slate-900" title={amount}>{amount}</span>
-          <DebtStatus debt={debt} compact />
+          <span className="max-w-full truncate text-sm font-bold tabular-nums text-slate-900" title={rowAmount}>{rowAmount}</span>
+          <DebtStatus debt={rowDebt} compact />
         </span>
       </button>
-      {!isPaid && <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly />}
+      {rowCheck}
 
       <dialog
         ref={dialogRef}
@@ -83,21 +127,21 @@ export function DebtCardItem({ debt, customConcepts }: { debt: DebtWithDueInfo; 
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <dt className="text-xs text-slate-500">Monto total</dt>
+                <dt className="text-xs text-slate-500">{isRecurring ? 'Monto mensual' : hasInstallments ? 'Saldo pendiente' : 'Monto total'}</dt>
                 <dd className="break-words font-semibold tabular-nums">{amount}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Vencimiento</dt>
-                <dd>{formatDate(debt.dueDate)}</dd>
+                <dt className="text-xs text-slate-500">{hasSchedule ? 'Próximo vencimiento' : 'Vencimiento'}</dt>
+                <dd>{hasSchedule && debt.nextAmount === null ? '—' : formatDate(debt.dueDate)}</dd>
               </div>
-              {(hasInstallments || isRecurringDebt(debt.type)) && (
+              {hasSchedule && (
                 <>
                   <div>
                     <dt className="text-xs text-slate-500">{hasInstallments ? 'Cuotas restantes' : 'Frecuencia'}</dt>
                     <dd>{describeInstallments(debt)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">{hasInstallments ? 'Cuota aproximada' : 'Monto mensual'}</dt>
+                    <dt className="text-xs text-slate-500">Próximo pago</dt>
                     <dd>{describeInstallmentAmount(debt)}</dd>
                   </div>
                 </>
@@ -116,7 +160,9 @@ export function DebtCardItem({ debt, customConcepts }: { debt: DebtWithDueInfo; 
               </button>
               <DeleteButton action={deleteDebtAction.bind(null, debt.id)} confirmMessage={`¿Eliminar "${debt.name}"? Esta acción no se puede deshacer.`} label={`Eliminar ${debt.name}`} />
             </div>
-            <DebtPaidButton debtId={debt.id} isPaid={isPaid} />
+            {hasSchedule && <DebtSchedule debt={debt} onEditPlan={() => setView('edit')} />}
+            {/* Un gasto mensual se paga mes a mes y se termina desde "Se repite hasta". Una deuda sin saldo se reabre editando su total. */}
+            {(isPaid ? debt.totalAmount > 0 : !isRecurring) && <DebtPaidButton debtId={debt.id} isPaid={isPaid} />}
           </div>
         )}
       </dialog>

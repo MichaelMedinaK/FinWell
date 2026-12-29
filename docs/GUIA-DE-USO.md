@@ -80,7 +80,7 @@ Debajo, el bloque **Filtrar movimientos** permite buscar por texto (descripción
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
-| Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*, más los **gastos hormiga** (ver abajo); entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto, baja una cuota y mueve el próximo vencimiento un mes (en un pago mensual recurrente solo mueve el vencimiento) |
+| Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*, más los **gastos hormiga** (ver abajo); entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto y mueve el próximo vencimiento (ver **Cómo se descuentan los pagos** en Deudas) |
 | Deuda | Solo en pago de deuda | La descripción es opcional en ese caso |
 | Monto | Sí | Mayor a 0 |
 | Cuenta | No | Define el saldo que cambia |
@@ -97,11 +97,16 @@ Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (d
 
 - **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
 - **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
-- **Falta por pagar**: cuotas pendientes que vencen en ese mes (una compra en cuotas suma su cuota en cada mes restante, un pago mensual recurrente suma todos los meses y una deuda vencida cuenta en el mes actual).
+- **Falta por pagar**: lo que toca pagar en ese mes (el monto de ese mes en cada plan de pagos y gasto mensual; una deuda vencida cuenta en el mes actual).
 
-**Deudas** y **Tarjetas** siguen contando todas las pendientes, y la lista de abajo muestra todas tus deudas sin filtrar por mes.
+**Deudas** y **Tarjetas** cuentan lo que queda por pagar en el mes elegido.
 
-Cada deuda ocupa una fila compacta tanto en el celular como en el PC. El **✓** marca la deuda como pagada sin abrir el detalle. Toca o pulsa la fila para ver la fecha completa, las cuotas restantes y la cuota aproximada, **Editar**, eliminar o **Volver a pendiente**. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+La lista de abajo tiene dos vistas:
+
+- **Del mes** (por defecto): qué debes pagar en el mes elegido, ordenado por fecha. Cada fila muestra la fecha de pago de ese mes, el monto de ese mes y, en un plan de pagos, cuántas cuotas quedan después; lo que ya pagaste ese mes aparece al final. El **✓** marca pagado **solo ese mes** (en una deuda de un solo pago, la deuda completa).
+- **Todas**: todas tus deudas con su saldo (o monto mensual), sin filtrar por mes, con la opción **Ordenar por**. Aquí el **✓** salda la deuda completa; los gastos mensuales no lo muestran porque se pagan mes a mes.
+
+Cada deuda ocupa una fila compacta tanto en el celular como en el PC. Toca o pulsa la fila para ver el detalle, **Editar** o eliminar. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
 
 Los botones de **Marcar como pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
 
@@ -119,23 +124,49 @@ En **Notas y recordatorios**, pulsa **Añadir nota** y escribe, por ejemplo, "De
 
 Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su contenido; puedes volver a dejarla pendiente o eliminarla. Las notas admiten hasta 2000 caracteres y son privadas de tu cuenta.
 
-### Deudas en cuotas y tarjetas
+### Ingresar una deuda o un gasto
 
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
 | Concepto | Sí | Elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres) |
-| Tipo | Sí | Deuda (un solo pago), Compra en cuotas, Tarjeta de crédito o **Pago mensual recurrente** (se repite cada mes sin fin: alquiler, luz, agua…) |
-| Monto total | Sí | Mayor a 0. En un pago mensual recurrente se llama **Monto mensual** |
-| Cuotas restantes | Solo en Compra en cuotas y Tarjeta de crédito | Número entero, 0 o más, **sin contar la cuota de la fecha límite** (se suma sola: 3 cuotas restantes = la actual + 3, es decir 4 pagos). Con Deuda y Pago mensual recurrente el campo no aparece |
-| Fecha límite de pago | Sí | Próximo vencimiento. **El mes de esta fecha define en qué mes cuenta el pago**: una tarjeta con vencimiento el mes próximo se suma a los gastos de ese mes y no a los del actual (el formulario te lo indica al elegir la fecha) |
+| ¿Cómo se paga? | Sí | **Una vez**, **Cada mes** (se repite: alquiler, luz, gimnasio…) o **En cuotas** (plan de pagos; marca **Es una tarjeta de crédito** si corresponde) |
+| Monto | Sí | Mayor a 0. Se llama **Monto mensual** en un gasto de cada mes y **Total que debo** en un plan |
+| Fecha | Sí | Fecha límite, próximo vencimiento o primer pago. **Su mes define en qué mes cuenta**: una tarjeta que vence el mes próximo suma a los gastos de ese mes y no a los del actual |
+| ¿Hasta cuándo? | Solo en Cada mes | **Sin fecha de fin** o **Hasta un mes** (eliges mes y año) |
 
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado como sugerencia (en azul) **solo para tu cuenta**; nadie más lo ve.
-- La **cuota aproximada** (compras en cuotas y tarjetas) se calcula como *monto total ÷ pagos pendientes* (la cuota actual + las cuotas restantes).
-- La tarjeta **Carga de deudas** cuenta cada cuota en el mes de su vencimiento: las cuotas restantes ocupan meses consecutivos desde esa fecha, un pago ya vencido cuenta en el mes actual y un pago recurrente cuenta cada mes. Además muestra lo **ya comprometido para el próximo mes** y qué porcentaje de tu ingreso representa.
-- Un **pago mensual recurrente** no se vuelve a ingresar cada mes: al registrar su pago en **Movimientos**, el monto y las cuotas no cambian y el vencimiento pasa solo al mes siguiente. No suma a la **Deuda total** del Resumen (es un gasto mensual, no un saldo), pero sí cuenta en la carga mensual de deudas y en el resumen por mes de **Deudas**.
-- Si el monto cambia (por ejemplo, sube el alquiler), abre la fila y usa **Editar** para cambiar el monto, el vencimiento o las cuotas.
 - Si un dato es inválido, se muestra el error bajo el campo y se conserva lo escrito.
 - Para eliminar, usa el ícono de papelera y confirma.
+
+### Gastos que se repiten cada mes
+
+El monto se copia a todos los meses. Abre la fila para ver **Pagos mes a mes**:
+
+- **Cambiar un mes**: toca su monto y elige **Solo este mes** (los demás no cambian) o **De este mes en adelante** (los meses anteriores conservan su monto).
+- **Pagar un mes**: usa su **✓**. El vencimiento pasa solo al mes siguiente. Puedes deshacerlo con la flecha circular.
+- **Cortar la repetición**: en **Se repite hasta** elige el último mes que se paga (o **No pagar más**) y pulsa **Guardar**. Los meses anteriores y lo ya pagado se conservan; puedes reanudarla eligiendo **Sin fecha de fin**.
+
+Los gastos de cada mes no suman a la **Deuda total** que ven tus amigos (no son un saldo), pero sí a lo que debes pagar en cada mes y a la carga de deudas.
+
+### Plan de pagos (tarjeta de crédito, compras en cuotas)
+
+Ingresa el total que debes (por ejemplo, el resumen de tu tarjeta) y reparte cuánto pagas cada mes:
+
+- **+ Agregar _mes_** añade el mes siguiente con el monto anterior propuesto.
+- **Dividir en N cuotas iguales** llena los meses de una vez; después puedes cambiar cualquiera.
+- **Poner lo que falta** suma el saldo pendiente al último mes.
+- Arriba siempre ves cuánto **falta asignar**. No puedes guardar un plan que supere el saldo.
+- Puedes **guardar un plan incompleto**: el detalle y la fila muestran cuánto queda **sin planificar**.
+
+Para cambiar los meses pendientes, abre la fila y pulsa **Editar plan** (o **Completar plan**). Lo ya pagado aparece bloqueado y no cambia. Si llega un resumen nuevo, actualiza el **Saldo que debo** y agrega o ajusta los meses; si la tarjeta ya estaba saldada, vuelve a quedar pendiente.
+
+Las compras en cuotas y tarjetas que ya tenías siguen repartidas en cuotas iguales hasta que edites su plan.
+
+### Cómo se descuentan los pagos
+
+- El **✓** de un mes solo marca ese mes como pagado: no descuenta dinero de ninguna cuenta.
+- Al registrar un **pago de deuda** en **Movimientos**: en un plan se cubren los meses pendientes en orden (si pagas menos, queda el resto en ese mes); en un gasto de cada mes se da por pagado el próximo mes con el monto que ingresaste.
+- La tarjeta **Carga de deudas** del Resumen usa el monto de cada mes y muestra además lo **ya comprometido para el próximo mes**.
 
 ### Indicadores de vencimiento
 
@@ -152,7 +183,7 @@ Cada deuda muestra un texto ("Vence hoy", "Vence en 3 días", "Venció ayer"…)
 
 ## 6. Alertas
 
-Lista todas las deudas **vencidas** o que vencen en los **próximos 5 días**, de la más urgente a la menos urgente.
+Lista todas las deudas **vencidas** o que vencen en los **próximos 5 días**, de la más urgente a la menos urgente, con el monto que toca pagar. Si un plan de pagos tiene saldo sin planificar y ya no le quedan meses, también aparece un aviso.
 
 También incluye los compromisos personales no saldados y las notas no realizadas con fecha en esa misma ventana. Los registros sin fecha se conservan en **Deudas**, pero no generan alertas.
 
@@ -227,6 +258,7 @@ El primer administrador se crea desde la terminal con `npm run db:make-admin -- 
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 29-12-2026 | 0.15.0 | **Deudas**: gastos de cada mes con fecha de fin y monto propio por mes; **plan de pagos** mes a mes para tarjetas y compras en cuotas; **✓** por mes. |
 | 11-12-2026 | 0.14.0 | Sección **Amigos**: solicitudes de conexión, resumen compartido de solo lectura (dinero y deuda total) y gastos en común con pagos entre ustedes. |
 | 06-12-2026 | 0.13.0 | El Resumen ya no incluye el formulario de movimientos, Mis cuentas ni el botón flotante **+**: esas acciones viven solo en Movimientos. |
 | 06-12-2026 | 0.12.0 | Panel de **Administración**: tipos de ingreso/gasto configurables (ej. *Sueldo* sin descripción), roles de usuario. |

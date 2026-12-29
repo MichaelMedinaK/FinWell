@@ -1,6 +1,6 @@
 import { Bell, BellRing, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
-import { ALERT_WINDOW_DAYS, estimateInstallmentAmount, getDebtTypeLabel, type DebtWithDueInfo } from '@/domain/debt';
+import { ALERT_WINDOW_DAYS, getDebtTypeLabel, type DebtWithDueInfo } from '@/domain/debt';
 import { cn } from '@/lib/cn';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { DUE_STATUS_STYLES } from '@/components/debts/due-status-presentation';
@@ -46,7 +46,7 @@ export function AlertsPanel({ alerts, showViewAllLink = false }: AlertsPanelProp
               <div className="min-w-0">
                 <p className="truncate font-medium text-slate-900">{debt.name}</p>
                 <p className="text-xs text-slate-500">
-                  {getDebtTypeLabel(debt.type)} · {formatCurrency(estimateInstallmentAmount(debt))} · {formatDate(debt.dueDate)}
+                  {getDebtTypeLabel(debt.type)} · {formatCurrency(debt.nextAmount ?? debt.totalAmount)} · {formatDate(debt.dueDate)}
                 </p>
               </div>
               <DueStatusBadge daysUntilDue={debt.daysUntilDue} status={debt.status} />

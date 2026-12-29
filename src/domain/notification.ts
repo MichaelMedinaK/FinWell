@@ -10,6 +10,10 @@ export function debtNotificationKey(debt: { id: string; dueDate: Date }): string
   return `debt:${debt.id}:${toDateKey(debt.dueDate)}`;
 }
 
+export function unplannedDebtNotificationKey(debt: { id: string; unplanned: number }): string {
+  return `debt-unplanned:${debt.id}:${debt.unplanned}`;
+}
+
 export function personalDebtNotificationKey(id: string): string {
   return `personal-debt:${id}`;
 }

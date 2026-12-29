@@ -23,21 +23,7 @@ export function usesInstallments(type: string): boolean {
   return (INSTALLMENT_DEBT_TYPES as readonly string[]).includes(type);
 }
 
-/*
- * En el formulario, "Cuotas restantes" no incluye la cuota de la fecha límite (la actual); en la base
- * `remainingInstallments` guarda todos los pagos pendientes, así que ambas cifras difieren en esa cuota.
- */
-const CURRENT_INSTALLMENT = 1;
-
-export function toPendingInstallments(installmentsAfterCurrent: number): number {
-  return installmentsAfterCurrent + CURRENT_INSTALLMENT;
-}
-
-export function toInstallmentsAfterCurrent(pendingInstallments: number): number {
-  return Math.max(pendingInstallments - CURRENT_INSTALLMENT, 0);
-}
-
-// Se repite cada mes sin fecha de término (alquiler, luz…): el monto es la cuota mensual, no un saldo que baje.
+// Se repite cada mes (alquiler, luz…): el monto es la cuota mensual, no un saldo que baje.
 export function isRecurringDebt(type: string): boolean {
   return type === 'MONTHLY_RECURRING';
 }
@@ -61,6 +47,8 @@ export interface DebtRecord {
   remainingInstallments: number;
   dueDate: Date;
   paidAt?: Date | null;
+  /** Monto del próximo mes pendiente según el calendario de pagos (ver debt-schedule). */
+  nextAmount?: number | null;
 }
 
 export type DebtWithDueInfo<T extends DebtRecord = DebtRecord> = T & DueInfo;
@@ -111,16 +99,19 @@ const DUE_STATUS_RANK: Record<DueStatus, number> = { overdue: 0, urgent: 1, soon
 const DEBT_SORT_VALUES: Record<Exclude<DebtSortKey, 'name'>, (debt: DebtWithDueInfo) => number | null> = {
   totalAmount: (debt) => debt.totalAmount,
   remainingInstallments: (debt) => usesInstallments(debt.type) ? debt.remainingInstallments : null,
-  installmentAmount: (debt) => usesInstallments(debt.type) || isRecurringDebt(debt.type) ? estimateInstallmentAmount(debt) : null,
+  installmentAmount: (debt) => {
+    if (!usesInstallments(debt.type) && !isRecurringDebt(debt.type)) return null;
+    return debt.nextAmount === undefined ? estimateInstallmentAmount(debt) : debt.nextAmount;
+  },
   dueDate: (debt) => debt.dueDate.getTime(),
   status: (debt) => DUE_STATUS_RANK[debt.status],
 };
 
-export function sortDebts(
-  debts: readonly DebtWithDueInfo[],
+export function sortDebts<T extends DebtWithDueInfo>(
+  debts: readonly T[],
   { key, direction }: DebtSort,
   locale: string,
-): DebtWithDueInfo[] {
+): T[] {
   const sign = direction === 'ascending' ? 1 : -1;
 
   return [...debts].sort((first, second) => {

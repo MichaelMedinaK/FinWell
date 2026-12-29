@@ -1,10 +1,12 @@
 import { Prisma } from '@prisma/client';
-import { applyInstallmentPayment } from '@/domain/debt';
+import { today } from '@/domain/dates';
+import { applyDebtPayment } from '@/domain/debt-schedule';
 import { DEBT_PAYMENT_SUBTYPE, INFORMATIONAL_SUBTYPES } from '@/domain/transaction';
 import { APP_CURRENCY } from '@/lib/config';
 import { prisma } from '@/lib/prisma';
 import type { TransactionFilters } from '@/lib/validation/transaction-filter-input';
 import type { TransactionInput } from '@/lib/validation/transaction-input';
+import { saveDebtState } from './debt-state';
 
 const DEFAULT_LIST_LIMIT = 50;
 
@@ -62,7 +64,7 @@ export async function createTransaction(userId: string, input: TransactionInput)
       throw new InvalidReferenceError('La cuenta seleccionada no existe.');
     }
 
-    const debt = debtId ? await tx.debt.findFirst({ where: { id: debtId, userId } }) : null;
+    const debt = debtId ? await tx.debt.findFirst({ where: { id: debtId, userId }, include: { months: true } }) : null;
     if (debtId && !debt) throw new InvalidReferenceError('La deuda seleccionada no existe.');
 
     const created = await tx.transaction.create({
@@ -76,7 +78,7 @@ export async function createTransaction(userId: string, input: TransactionInput)
     });
 
     if (debt && fields.subtype === DEBT_PAYMENT_SUBTYPE) {
-      await tx.debt.update({ where: { id: debt.id }, data: applyInstallmentPayment(debt, fields.amount) });
+      await saveDebtState(tx, debt.id, applyDebtPayment(debt, fields.amount, today(), fields.date));
     }
     return created;
   });

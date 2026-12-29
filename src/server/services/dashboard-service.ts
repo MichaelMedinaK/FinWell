@@ -3,7 +3,7 @@ import { startOfMonthOffset, today } from '@/domain/dates';
 import { sumMonthlyInstallments } from '@/domain/financial-health';
 import { buildDailyFlows, buildMonthlyFlows, sumMonthCardExpenses, summarizePeriod } from '@/domain/transaction';
 import { APP_CURRENCY } from '@/lib/config';
-import { listDebtAlerts, listInstallmentSources } from './debt-service';
+import { listDebtAlerts, listOpenDebts } from './debt-service';
 import { listAccountsWithBalance } from './money-account-service';
 import { listTransactionsSince } from './transaction-service';
 
@@ -17,7 +17,7 @@ export async function getDashboardData(userId: string, referenceDay: Date = toda
     listAccountsWithBalance(userId),
     listTransactionsSince(userId, chartWindowStart),
     listDebtAlerts(userId, referenceDay),
-    listInstallmentSources(userId),
+    listOpenDebts(userId),
   ]);
 
   return {

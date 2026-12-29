@@ -27,6 +27,11 @@ export function parseDateOnly(value: string): Date | null {
   return isRealCalendarDate ? date : null;
 }
 
+// "YYYY-MM" → primer día de ese mes.
+export function parseMonthKey(value: string): Date | null {
+  return parseDateOnly(`${value.trim()}-01`);
+}
+
 export function toDateKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

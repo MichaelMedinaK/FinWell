@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { today } from '@/domain/dates';
-import { countProjectionMonths, listProjectionMonths, resolveProjectionMonth, summarizeMonthlyDebtProgress } from '@/domain/financial-health';
+import { countProjectionMonths, listMonthlyDebtPayments, listProjectionMonths, resolveProjectionMonth, summarizeMonthlyDebtProgress } from '@/domain/financial-health';
 import { formatCurrency, formatMonthName } from '@/lib/format';
 import { DebtList } from '@/components/debts/DebtList';
 import { DebtActions } from '@/components/debts/DebtActions';
@@ -27,8 +27,11 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const monthPayments = await sumDebtPaymentsInMonth(user.id, month.start);
   const progress = summarizeMonthlyDebtProgress(debts, monthPayments, referenceDay, month.offset);
   const monthName = formatMonthName(month.start);
-  const creditCardCount = pendingDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
-  const debtCount = pendingDebts.length - creditCardCount;
+  const monthDebts = listMonthlyDebtPayments(debts, referenceDay, month.offset);
+  // Una deuda con varias cuotas atrasadas cuenta una sola vez.
+  const pendingMonthDebts = [...new Map(monthDebts.filter((payment) => !payment.isPaid).map(({ debt }) => [debt.id, debt])).values()];
+  const creditCardCount = pendingMonthDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
+  const debtCount = pendingMonthDebts.length - creditCardCount;
 
   return (
     <div className="space-y-3">
@@ -44,7 +47,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
             </div>
             <p className="text-xs text-slate-500">
               {debtCount} {debtCount === 1 ? 'deuda' : 'deudas'} · {creditCardCount} {creditCardCount === 1 ? 'tarjeta' : 'tarjetas'}
-              <span className="sr-only"> pendientes, sin filtrar por mes</span>
+              <span className="sr-only"> por pagar en {monthName}</span>
             </p>
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={`Avance del pago de tus deudas de ${monthName}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.paidPercent}>
@@ -61,7 +64,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
         {debts.length === 0 ? (
           <p className="card text-sm text-slate-500">Sin deudas registradas.</p>
         ) : (
-          <DebtList debts={debts} customConcepts={customConcepts} />
+          <DebtList debts={debts} monthPayments={monthDebts} monthName={monthName} customConcepts={customConcepts} />
         )}
       </section>
 
