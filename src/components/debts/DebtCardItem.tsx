@@ -16,7 +16,7 @@ import { DebtStatus, describeInstallmentAmount, describeInstallments } from './d
 
 interface DebtCardItemProps {
   debt: DebtView;
-  /** En la vista por mes la fila muestra el pago de ese mes; el detalle sigue mostrando la deuda completa. */
+  /** Pago del mes que muestra la fila (el detalle sigue mostrando la deuda completa); sin él, la deuda no tiene mes asignado. */
   payment?: MonthlyDebtPayment<DebtView>;
   customConcepts: readonly string[];
 }
@@ -35,7 +35,6 @@ export function DebtCardItem({ debt, payment, customConcepts }: DebtCardItemProp
   const typeLabel = getDebtTypeLabel(debt.type);
   const shortType = isCard ? 'Tarjeta' : debt.type === 'INSTALLMENT_PURCHASE' ? 'Compra' : isRecurring ? 'Mensual' : typeLabel;
   const amount = formatCurrency(debt.totalAmount);
-  const installments = `${debt.remainingInstallments} ${debt.remainingInstallments === 1 ? 'cuota' : 'cuotas'}`;
   const label = `Detalle de ${debt.name}`;
   const rowDebt = payment
     ? {
@@ -52,22 +51,16 @@ export function DebtCardItem({ debt, payment, customConcepts }: DebtCardItemProp
   let rowDetail: string | null = null;
   if (payment) {
     if (hasInstallments && !payment.isPaid) rowDetail = payment.installmentsAfter === 0 ? 'última cuota' : `quedan ${payment.installmentsAfter}`;
-  } else if (debt.unplanned > 0) {
+  } else {
     rowDetail = `${formatCurrency(debt.unplanned)} sin planificar`;
-  } else if (hasInstallments) {
-    rowDetail = installments;
-  } else if (debt.endMonth) {
-    rowDetail = `hasta ${formatMonthYear(debt.endMonth)}`;
   }
 
-  // En "Del mes" el ✓ paga ese mes; en "Todas", toda la deuda (un gasto mensual no tiene un total que saldar).
+  // El ✓ paga el mes de la fila; sin mes asignado, salda toda la deuda.
   let rowCheck = <span className="w-9 shrink-0" aria-hidden />;
-  if (payment && !payment.isPaid) {
-    rowCheck = hasSchedule
+  if (!payment?.isPaid) {
+    rowCheck = payment && hasSchedule
       ? <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly monthKey={toMonthKey(payment.month)} monthLabel={formatMonthYear(payment.month)} />
       : <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly />;
-  } else if (!payment && !isPaid && !isRecurring) {
-    rowCheck = <DebtPaidButton debtId={debt.id} isPaid={false} iconOnly />;
   }
 
   return (
@@ -110,17 +103,20 @@ export function DebtCardItem({ debt, payment, customConcepts }: DebtCardItemProp
             close();
           }
         }}
-        className="debt-dialog fixed inset-x-0 bottom-0 top-auto m-0 h-fit max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-200 bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-slate-900 shadow-xl backdrop:bg-black/50 sm:inset-0 sm:m-auto sm:w-11/12 sm:max-w-lg sm:rounded-2xl sm:p-4"
+        className="debt-dialog scrollbar-subtle fixed inset-x-0 bottom-0 top-auto m-0 h-fit max-h-[90dvh] w-full max-w-none scroll-pb-36 overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-900/10 bg-surface/85 p-0 text-slate-900 shadow-2xl shadow-black/50 backdrop-blur-xl backdrop:bg-black/50 sm:inset-0 sm:m-auto sm:w-11/12 sm:max-w-lg sm:rounded-2xl"
       >
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="min-w-0 break-words font-semibold">{view === 'edit' ? debt.name : label}</h3>
-          <button ref={closeRef} type="button" onClick={close} aria-label="Cerrar" className="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+        <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 sm:px-4 sm:pt-4">
+          <div className="min-w-0">
+            {view === 'edit' && <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Editar deuda</p>}
+            <h3 className="break-words font-semibold">{view === 'edit' ? debt.name : label}</h3>
+          </div>
+          <button ref={closeRef} type="button" onClick={close} aria-label="Cerrar" className="shrink-0 rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-900/5">
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
         {view === 'edit' && <DebtForm debt={debt} customConcepts={customConcepts} onSaved={close} />}
         {view === 'detail' && (
-          <div className="space-y-3">
+          <div className="space-y-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
               <span>{typeLabel}</span>
               <DebtStatus debt={debt} />

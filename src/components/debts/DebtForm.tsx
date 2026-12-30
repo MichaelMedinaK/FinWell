@@ -6,11 +6,12 @@ import { monthsBetween, parseDateOnly, parseMonthKey, startOfMonthOffset, toDate
 import { isRecurringDebt, usesInstallments, type DebtType } from '@/domain/debt';
 import { laterMonth, listPendingInstallments, monthStart, roundMoney, toPlanRows, type DebtView } from '@/domain/debt-schedule';
 import { cn } from '@/lib/cn';
-import { formatMonthYear } from '@/lib/format';
+import { formatCurrency, formatMonthYear } from '@/lib/format';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
 import { createDebtAction, updateDebtAction } from '@/server/actions/debt-actions';
 import { FormField } from '@/components/ui/FormField';
 import { FormStatusMessage } from '@/components/ui/FormStatusMessage';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { useResettableFormSubmit } from '@/components/ui/useResettableFormSubmit';
 import { ConceptCombobox } from './ConceptCombobox';
 import { MonthlyAmountsEditor } from './MonthlyAmountsEditor';
@@ -77,17 +78,24 @@ function ChoiceGroup<T extends string>({ legend, name, options, value, onChange 
   value: T;
   onChange: (value: T) => void;
 }) {
+  const selectedIndex = options.findIndex(([option]) => option === value);
+
   return (
     <fieldset>
       <legend className="form-label">{legend}</legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-2">
+      <div className="relative grid auto-cols-fr grid-flow-col rounded-xl bg-slate-900/5 p-1">
+        <span
+          className="absolute inset-y-1 left-1 rounded-lg bg-emerald-500 shadow-md shadow-emerald-500/25 transition-all duration-200 ease-out motion-reduce:transition-none"
+          style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${selectedIndex * 100}%)` }}
+          aria-hidden
+        />
         {options.map(([option, label]) => (
-          <label key={option} className="cursor-pointer">
+          <label key={option} className="relative cursor-pointer">
             <input type="radio" name={name} value={option} checked={value === option} onChange={() => onChange(option)} className="peer sr-only" />
             <span
               className={cn(
-                'flex h-full items-center justify-center rounded-xl border px-2 py-2.5 text-center text-sm font-medium transition peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500',
-                value === option ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 bg-surface text-slate-700 hover:bg-slate-50',
+                'flex h-full items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-medium transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500',
+                value === option ? 'text-white' : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900',
               )}
             >
               {label}
@@ -174,10 +182,16 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   const serializedPlan = JSON.stringify(planEntries.filter((entry) => entry.amount > 0));
   const assigned = roundMoney(planRows.reduce((sum, row) => sum + toPlanAmount(row.amount), 0));
   const exceedsBalance = isPlan && toPlanAmount(totalAmount) > 0 && assigned > toPlanAmount(totalAmount);
+  const summary = hasMonthlyAmounts && monthlyRows.length > 0
+    ? { label: 'Total', months: monthlyRows.length, amount: monthlyRows.reduce((sum, row) => sum + row.amount, 0) }
+    : isPlan && planRows.length > 0
+      ? { label: 'Total planificado', months: planRows.length, amount: assigned }
+      : null;
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="card space-y-4" noValidate>
-      <h2 className="font-semibold text-slate-900">{isEditing ? 'Editar deuda' : 'Nueva deuda o gasto'}</h2>
+    // Al editar, el diálogo ya es el contenedor: sin .card para no anidar dos bordes.
+    <form ref={formRef} onSubmit={handleSubmit} className={cn('debt-form space-y-4', isEditing ? 'px-3 sm:px-4' : 'card')} noValidate>
+      {!isEditing && <h2 className="font-semibold text-slate-900">Nueva deuda o gasto</h2>}
       <input type="hidden" name="type" value={type} />
       {(isPlan || hasMonthlyAmounts) && <input type="hidden" name="plan" value={serializedPlan} />}
 
@@ -200,7 +214,7 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
           htmlFor="totalAmount"
           error={errors.totalAmount}
         >
-          <input id="totalAmount" name="totalAmount" type="number" inputMode="decimal" min="0" step="any" className="form-input" required value={totalAmount} onChange={(event) => setTotalAmount(event.target.value)} aria-invalid={Boolean(errors.totalAmount)} />
+          <MoneyInput id="totalAmount" name="totalAmount" required value={totalAmount} onChange={(event) => setTotalAmount(event.target.value)} aria-invalid={Boolean(errors.totalAmount)} />
         </FormField>
         <FormField label={isRecurring ? 'Próximo vencimiento' : isPlan ? (isEditing ? 'Próximo pago' : 'Primer pago') : 'Fecha límite'} htmlFor="dueDate" error={errors.dueDate}>
           <input id="dueDate" name="dueDate" type="date" className="form-input" required value={dueDate} onChange={(event) => changeDueDate(event.target.value)} aria-invalid={Boolean(errors.dueDate)} />
@@ -247,12 +261,28 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
         />
       )}
 
-      <FormStatusMessage state={state} />
-
-      <button type="submit" className="btn-primary w-full" disabled={isPending || exceedsBalance}>
-        {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : isEditing ? <Save className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-        {isEditing ? 'Guardar cambios' : 'Agregar'}
-      </button>
+      <div
+        className={cn(
+          'space-y-2',
+          isEditing && 'sticky bottom-0 z-10 -mx-3 border-t border-slate-900/10 bg-surface/80 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:-mx-4 sm:px-4 sm:pb-4',
+        )}
+      >
+        <FormStatusMessage state={state} />
+        {summary && (
+          <p className="flex items-baseline justify-between gap-2 text-sm text-slate-500">
+            <span>{summary.label} ({summary.months} {summary.months === 1 ? 'mes' : 'meses'})</span>
+            <span className="text-lg font-bold tabular-nums text-slate-900">{formatCurrency(summary.amount)}</span>
+          </p>
+        )}
+        <button
+          type="submit"
+          className="btn-primary w-full shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 active:scale-[0.98] disabled:shadow-none disabled:active:scale-100"
+          disabled={isPending || exceedsBalance}
+        >
+          {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : isEditing ? <Save className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+          {isEditing ? 'Guardar cambios' : 'Agregar'}
+        </button>
+      </div>
     </form>
   );
 }

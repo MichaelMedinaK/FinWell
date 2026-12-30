@@ -5,7 +5,6 @@ import {
   computeFundsCoverage,
   estimateInstallmentAmount,
   selectDebtsNeedingAttention,
-  sortDebts,
   sumOutstandingDebt,
   usesInstallments,
   withDueInfo,
@@ -50,29 +49,6 @@ describe('selectDebtsNeedingAttention', () => {
 
   it('returns an empty list when nothing is due', () => {
     expect(selectDebtsNeedingAttention([buildDebt('far', 30)], referenceDay)).toEqual([]);
-  });
-});
-
-describe('sortDebts', () => {
-  const debts = withDueInfo([
-    { ...buildDebt('rent', 8), name: 'Alquiler', type: 'MONTHLY_RECURRING', totalAmount: 100, remainingInstallments: 1 },
-    { ...buildDebt('phone', 0), name: 'Teléfono', type: 'INSTALLMENT_PURCHASE', totalAmount: 80, remainingInstallments: 2 },
-    { ...buildDebt('water', -1), name: 'Agua', totalAmount: 110, remainingInstallments: 1 },
-    { ...buildDebt('card', 6), name: 'Tarjeta', type: 'CREDIT_CARD', totalAmount: 90, remainingInstallments: 3 },
-    { ...buildDebt('paid', -10), paidAt: referenceDay },
-  ], referenceDay);
-
-  it.each([
-    ['name', ['water', 'rent', 'card', 'phone'], ['phone', 'card', 'rent', 'water']],
-    ['totalAmount', ['phone', 'card', 'rent', 'water'], ['water', 'rent', 'card', 'phone']],
-    ['remainingInstallments', ['phone', 'card', 'rent', 'water'], ['card', 'phone', 'rent', 'water']],
-    ['installmentAmount', ['card', 'phone', 'rent', 'water'], ['rent', 'phone', 'card', 'water']],
-    ['dueDate', ['water', 'phone', 'card', 'rent'], ['rent', 'card', 'phone', 'water']],
-    ['status', ['water', 'phone', 'rent', 'card'], ['rent', 'card', 'phone', 'water']],
-  ] as const)('sorts pending debts by %s in both directions without mutating the input', (key, ascending, descending) => {
-    expect(sortDebts(debts, { key, direction: 'ascending' }, 'es-CL').map((debt) => debt.id)).toEqual([...ascending, 'paid']);
-    expect(sortDebts(debts, { key, direction: 'descending' }, 'es-CL').map((debt) => debt.id)).toEqual([...descending, 'paid']);
-    expect(debts.map((debt) => debt.id)).toEqual(['rent', 'phone', 'water', 'card', 'paid']);
   });
 });
 

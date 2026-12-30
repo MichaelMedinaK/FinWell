@@ -4,6 +4,7 @@ import { Check, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { parseMonthKey, startOfMonthOffset, toMonthKey } from '@/domain/dates';
 import { roundMoney, splitEvenly } from '@/domain/debt-schedule';
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import { cn } from '@/lib/cn';
 import { CURRENCY_DECIMALS, formatCurrency, formatMonthYear } from '@/lib/format';
 
@@ -99,7 +100,7 @@ export function PaymentPlanEditor({ total, firstMonth, rows, paidMonths, error, 
     <fieldset className="space-y-2">
       <legend className="form-label">Plan de pagos</legend>
 
-      <p className={cn('sticky top-0 z-10 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums', status.tone)} role="status">
+      <p className={cn('sticky top-2 z-10 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums', status.tone)} role="status">
         {status.text}
       </p>
 
@@ -111,7 +112,7 @@ export function PaymentPlanEditor({ total, firstMonth, rows, paidMonths, error, 
           inputMode="numeric"
           min="1"
           max={MAX_SPLIT_MONTHS}
-          className="form-input w-20"
+          className="form-input no-spinner w-20 tabular-nums"
           placeholder="N"
           value={installmentCount}
           onChange={(event) => setInstallmentCount(event.target.value)}
@@ -128,7 +129,7 @@ export function PaymentPlanEditor({ total, firstMonth, rows, paidMonths, error, 
       </div>
 
       {(paidMonths.length > 0 || rows.length > 0) && (
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-surface">
+        <ul className="divide-y divide-slate-900/5 rounded-xl border border-slate-900/5 bg-slate-900/[0.03]">
           {paidMonths.map((paid) => (
             <li key={paid.month} className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-500">
               <span>{monthLabel(paid.month)}</span>
@@ -141,13 +142,10 @@ export function PaymentPlanEditor({ total, firstMonth, rows, paidMonths, error, 
           {rows.map((row, index) => (
             <li key={row.month} className="flex items-center gap-2 py-1 pl-3 pr-1">
               <label htmlFor={`plan-${row.month}`} className="min-w-0 flex-1 text-sm text-slate-700">{monthLabel(row.month)}</label>
-              <input
+              <MoneyInput
                 id={`plan-${row.month}`}
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                className="form-input w-32 text-right"
+                wrapperClassName="w-32"
+                className="border-transparent bg-slate-900/5 text-right shadow-none"
                 placeholder="0"
                 value={row.amount}
                 onChange={(event) => setAmount(index, event.target.value)}

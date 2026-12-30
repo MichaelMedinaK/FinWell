@@ -14,6 +14,11 @@ const currencyFormatters = new Map<string, Intl.NumberFormat>();
 export const CURRENCY_DECIMALS =
   new Intl.NumberFormat(APP_LOCALE, { style: 'currency', currency: APP_CURRENCY }).resolvedOptions().maximumFractionDigits ?? 2;
 
+export const CURRENCY_SYMBOL =
+  new Intl.NumberFormat(APP_LOCALE, { style: 'currency', currency: APP_CURRENCY, currencyDisplay: 'narrowSymbol' })
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')?.value ?? '$';
+
 export function formatCurrency(amount: number, currency: string = APP_CURRENCY): string {
   let formatter = currencyFormatters.get(currency);
   if (!formatter) {

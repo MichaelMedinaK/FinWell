@@ -93,7 +93,7 @@ Para eliminar un movimiento usa la papelera. **No se puede deshacer** (el saldo 
 
 ## 5. Deudas y tarjetas de crédito
 
-Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben). El **selector de mes** (lista desplegable) va desde el mes actual hasta el mes de la última cuota pendiente (mínimo el mes actual y los seis siguientes); el mes elegido queda en la dirección de la página. Una sola barra resume los importes **de ese mes**:
+Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (dinero que te deben) y, a la derecha, el **selector de mes** (lista desplegable). Va desde el mes actual hasta el mes de la última cuota pendiente (mínimo el mes actual y los seis siguientes); el mes elegido queda en la dirección de la página. Debajo, una sola barra resume los importes **de ese mes**:
 
 - **Deuda total del mes**: lo ya pagado más lo que falta en ese mes, con la barra de avance.
 - **Ya pagada**: pagos de deudas registrados en **Movimientos** con fecha de ese mes, más el saldo de las deudas que marcaste como pagadas ese mes.
@@ -101,16 +101,13 @@ Arriba de **Deudas** encontrarás **+ Deuda** (deuda o tarjeta) y **+ Cobro** (d
 
 **Deudas** y **Tarjetas** cuentan lo que queda por pagar en el mes elegido.
 
-La lista de abajo tiene dos vistas:
+La lista de abajo muestra qué debes pagar en el mes elegido. Cada fila indica la fecha de pago de ese mes, el monto de ese mes y, en un plan de pagos, cuántas cuotas quedan después; lo que ya pagaste ese mes aparece al final. El **✓** marca pagado **solo ese mes** (en una deuda de un solo pago, la deuda completa). En el mes actual también aparecen, al final, las tarjetas o compras con saldo **sin planificar** y ningún mes asignado, para que puedas abrirlas y completar su plan.
 
-- **Del mes** (por defecto): qué debes pagar en el mes elegido, ordenado por fecha. Cada fila muestra la fecha de pago de ese mes, el monto de ese mes y, en un plan de pagos, cuántas cuotas quedan después; lo que ya pagaste ese mes aparece al final. El **✓** marca pagado **solo ese mes** (en una deuda de un solo pago, la deuda completa).
-- **Todas**: todas tus deudas con su saldo (o monto mensual), sin filtrar por mes, con la opción **Ordenar por**. Aquí el **✓** salda la deuda completa; los gastos mensuales no lo muestran porque se pagan mes a mes.
+Con **Ordenar por** eliges **Fecha de pago** (predeterminado), **Orden alfabético** o **Monto (mayor primero)**.
 
 Cada deuda ocupa una fila compacta tanto en el celular como en el PC. Toca o pulsa la fila para ver el detalle, **Editar** o eliminar. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
 
 Los botones de **Marcar como pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
-
-Las pendientes se ordenan por fecha límite de forma predeterminada. Usa **Ordenar por** para cambiar el criterio o el sentido; las pagadas permanecen al final.
 
 ### Cobros y compromisos
 

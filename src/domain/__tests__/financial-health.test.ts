@@ -8,6 +8,7 @@ import {
   listProjectionMonths,
   MAX_DEBT_PROJECTION_MONTHS,
   resolveProjectionMonth,
+  sortMonthlyPayments,
   summarizeMonthlyDebtProgress,
   sumMonthlyInstallments,
 } from '../financial-health';
@@ -125,6 +126,26 @@ describe('listMonthlyDebtPayments', () => {
     const pending = debt();
     expect(listMonthlyDebtPayments([settled, pending], REFERENCE_DAY, 0).map((payment) => payment.debt)).toEqual([pending, settled]);
     expect(listMonthlyDebtPayments([settled], REFERENCE_DAY, 1)).toEqual([]);
+  });
+});
+
+describe('sortMonthlyPayments', () => {
+  const named = (name: string, totalAmount: number, day: number, paidAt: Date | null = null) => ({
+    ...debt({ type: 'DEBT', totalAmount, remainingInstallments: 1, dueDate: new Date(Date.UTC(2026, 11, day)), paidAt }),
+    name,
+  });
+  const payments = listMonthlyDebtPayments(
+    [named('Luz', 50, 10), named('Árbol', 300, 20), named('Gas', 90, 15), named('Agua', 900, 5, new Date(Date.UTC(2026, 11, 2)))],
+    REFERENCE_DAY,
+    0,
+  );
+
+  it.each([
+    ['dueDate', ['Luz', 'Gas', 'Árbol', 'Agua']],
+    ['name', ['Árbol', 'Gas', 'Luz', 'Agua']],
+    ['amount', ['Árbol', 'Gas', 'Luz', 'Agua']],
+  ] as const)('sorts by %s keeping what is already paid at the end', (key, expected) => {
+    expect(sortMonthlyPayments(payments, key, 'es-CL').map((payment) => payment.debt.name)).toEqual(expected);
   });
 });
 

@@ -32,15 +32,17 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const pendingMonthDebts = [...new Map(monthDebts.filter((payment) => !payment.isPaid).map(({ debt }) => [debt.id, debt])).values()];
   const creditCardCount = pendingMonthDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
   const debtCount = pendingMonthDebts.length - creditCardCount;
+  const unassignedDebts = month.offset === 0 ? pendingDebts.filter((debt) => debt.nextAmount === null && debt.unplanned > 0) : [];
   const openPersonalDebts = personal.debts.filter((debt) => !debt.settled);
   const settledPersonalDebts = personal.debts.filter((debt) => debt.settled);
 
   return (
     <div className="space-y-3">
-      <DebtActions customConcepts={customConcepts} />
-
-      <section className="space-y-2" aria-labelledby="debt-month-heading">
+      <DebtActions customConcepts={customConcepts}>
         <DebtMonthSelect months={months} selectedKey={month.key} />
+      </DebtActions>
+
+      <section aria-labelledby="debt-month-heading">
         <div className="card space-y-2 p-3 md:p-3">
           <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
             <div>
@@ -66,7 +68,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
         {debts.length === 0 ? (
           <p className="card text-sm text-slate-500">Sin deudas registradas.</p>
         ) : (
-          <DebtList debts={debts} monthPayments={monthDebts} monthName={monthName} customConcepts={customConcepts} />
+          <DebtList monthPayments={monthDebts} unassignedDebts={unassignedDebts} monthName={monthName} customConcepts={customConcepts} />
         )}
       </section>
 

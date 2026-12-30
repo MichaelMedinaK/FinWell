@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Plus, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { DebtForm } from './DebtForm';
@@ -13,7 +13,7 @@ const ACTIONS = [
   { panel: 'receivable', label: 'Cobro' },
 ] as const;
 
-export function DebtActions({ customConcepts }: { customConcepts: readonly string[] }) {
+export function DebtActions({ customConcepts, children }: { customConcepts: readonly string[]; children?: ReactNode }) {
   const [openPanel, setOpenPanel] = useState<Panel | null>(null);
   const closePanel = useCallback(() => setOpenPanel(null), []);
 
@@ -41,6 +41,7 @@ export function DebtActions({ customConcepts }: { customConcepts: readonly strin
             );
           })}
         </div>
+        {children && <div className="ml-auto">{children}</div>}
       </div>
 
       {openPanel && (

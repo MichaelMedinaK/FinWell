@@ -91,6 +91,23 @@ export function listMonthlyDebtPayments<T extends InstallmentSource>(
   );
 }
 
+export type PaymentSortKey = 'dueDate' | 'name' | 'amount';
+
+// Lo pagado queda al final en cualquier orden; el monto va de mayor a menor.
+export function sortMonthlyPayments<T extends { name: string }>(
+  payments: readonly MonthlyDebtPayment<T>[],
+  key: PaymentSortKey,
+  locale: string,
+): MonthlyDebtPayment<T>[] {
+  const byDate = (first: MonthlyDebtPayment<T>, second: MonthlyDebtPayment<T>) => first.dueDate.getTime() - second.dueDate.getTime();
+  const compare: Record<PaymentSortKey, typeof byDate> = {
+    dueDate: byDate,
+    name: (first, second) => first.debt.name.localeCompare(second.debt.name, locale) || byDate(first, second),
+    amount: (first, second) => second.amount - first.amount || byDate(first, second),
+  };
+  return [...payments].sort((first, second) => Number(first.isPaid) - Number(second.isPaid) || compare[key](first, second));
+}
+
 // Mínimo de la proyección de deudas: mes actual más los seis siguientes.
 export const DEBT_PROJECTION_MONTHS = 7;
 // Tope para que una deuda con muchas cuotas no genere una lista de meses interminable.

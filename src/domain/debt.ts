@@ -87,47 +87,6 @@ export function estimateInstallmentAmount(debt: Pick<DebtRecord, 'totalAmount' |
   return debt.remainingInstallments > 0 ? debt.totalAmount / debt.remainingInstallments : debt.totalAmount;
 }
 
-export type DebtSortKey = 'name' | 'totalAmount' | 'remainingInstallments' | 'installmentAmount' | 'dueDate' | 'status';
-
-export interface DebtSort {
-  key: DebtSortKey;
-  direction: 'ascending' | 'descending';
-}
-
-const DUE_STATUS_RANK: Record<DueStatus, number> = { overdue: 0, urgent: 1, soon: 2, ok: 3 };
-
-const DEBT_SORT_VALUES: Record<Exclude<DebtSortKey, 'name'>, (debt: DebtWithDueInfo) => number | null> = {
-  totalAmount: (debt) => debt.totalAmount,
-  remainingInstallments: (debt) => usesInstallments(debt.type) ? debt.remainingInstallments : null,
-  installmentAmount: (debt) => {
-    if (!usesInstallments(debt.type) && !isRecurringDebt(debt.type)) return null;
-    return debt.nextAmount === undefined ? estimateInstallmentAmount(debt) : debt.nextAmount;
-  },
-  dueDate: (debt) => debt.dueDate.getTime(),
-  status: (debt) => DUE_STATUS_RANK[debt.status],
-};
-
-export function sortDebts<T extends DebtWithDueInfo>(
-  debts: readonly T[],
-  { key, direction }: DebtSort,
-  locale: string,
-): T[] {
-  const sign = direction === 'ascending' ? 1 : -1;
-
-  return [...debts].sort((first, second) => {
-    const paidOrder = Number(Boolean(first.paidAt)) - Number(Boolean(second.paidAt));
-    if (paidOrder !== 0 || first.paidAt) return paidOrder;
-
-    if (key === 'name') return sign * first.name.localeCompare(second.name, locale);
-
-    const firstValue = DEBT_SORT_VALUES[key](first);
-    const secondValue = DEBT_SORT_VALUES[key](second);
-    if (firstValue === null) return secondValue === null ? 0 : 1;
-    if (secondValue === null) return -1;
-    return sign * (firstValue - secondValue);
-  });
-}
-
 export function sumOutstandingDebt(debts: readonly Pick<DebtRecord, 'totalAmount' | 'type'>[]): number {
   return debts.reduce((total, debt) => (isRecurringDebt(debt.type) ? total : total + debt.totalAmount), 0);
 }
