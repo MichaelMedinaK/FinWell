@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIXED_DEBT_CONCEPTS, isNewCustomConcept, normalizeConceptName, searchDebtConcepts } from '../debt-concept';
+import { allowsInstallments, FIXED_DEBT_CONCEPTS, isCardDebt, isNewCustomConcept, normalizeConceptName, searchDebtConcepts } from '../debt-concept';
 
 describe('normalizeConceptName', () => {
   it('recorta y colapsa espacios', () => {
@@ -21,6 +21,26 @@ describe('searchDebtConcepts', () => {
 
   it('sin texto devuelve todo el catálogo más los propios, sin repetir', () => {
     expect(search('', ['Gimnasio', 'gas'])).toEqual(['Gimnasio', ...FIXED_DEBT_CONCEPTS]);
+  });
+});
+
+describe('préstamos y tarjetas', () => {
+  it.each(['Préstamo personal', 'prestamo de Juan', 'Crédito automotriz'])('permite cuotas en "%s"', (concept) => {
+    expect(allowsInstallments(concept)).toBe(true);
+  });
+
+  it.each(['Tarjeta de crédito', 'Crédito Visa', 'Alquiler / Arriendo'])('no permite cuotas nuevas en "%s"', (concept) => {
+    expect(allowsInstallments(concept)).toBe(false);
+  });
+
+  it('conserva las cuotas de lo que ya estaba cargado así', () => {
+    expect(allowsInstallments('Tarjeta Visa', 'CREDIT_CARD')).toBe(true);
+    expect(allowsInstallments('Tarjeta Visa', 'MONTHLY_RECURRING')).toBe(false);
+  });
+
+  it('reconoce una tarjeta por el concepto aunque se pague cada mes', () => {
+    expect(isCardDebt({ name: 'Master Santander', type: 'MONTHLY_RECURRING' })).toBe(true);
+    expect(isCardDebt({ name: 'Préstamo Visa', type: 'INSTALLMENT_PURCHASE' })).toBe(false);
   });
 });
 

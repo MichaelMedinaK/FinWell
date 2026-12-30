@@ -108,6 +108,34 @@ describe('gasto mensual', () => {
     expect(undone.months).toEqual([]);
   });
 
+  it('una deuda marcada como pagada se reabre al agregarle meses y conserva solo ese mes pagado', () => {
+    const settled = card({ type: 'DEBT', totalAmount: 90, remainingInstallments: 1, paidAt: REFERENCE_DAY });
+    const input = { type: 'MONTHLY_RECURRING', totalAmount: 100, dueDate: date('2026-12-20'), endMonth: month('2027-02') };
+    const plan = [{ month: month('2027-01'), amount: 150 }];
+
+    const reopened = apply(settled, buildDebtState(settled, { ...input, plan }, REFERENCE_DAY));
+    const monthly = { ...reopened, type: 'MONTHLY_RECURRING' };
+
+    expect(monthly.paidAt).toBeNull();
+    expect(toDateKey(monthly.dueDate)).toBe('2027-01-20');
+    expect(amounts(monthly)).toEqual([['2027-01', 150], ['2027-02', 100]]);
+    expect(listMonthlyDebtPayments([monthly], REFERENCE_DAY, 0)).toMatchObject([{ isPaid: true, amount: 90 }]);
+    expect(listMonthlyDebtPayments([monthly], REFERENCE_DAY, 1)).toMatchObject([{ isPaid: false, amount: 150 }]);
+  });
+
+  it('editar una deuda pagada sin agregar pagos la deja pagada', () => {
+    const settled = card({ paidAt: REFERENCE_DAY });
+    const input = { type: 'CREDIT_CARD', totalAmount: 300, dueDate: date('2026-12-20'), endMonth: null, plan: [] };
+
+    expect(buildDebtState(settled, input, REFERENCE_DAY)?.paidAt).toEqual(REFERENCE_DAY);
+  });
+
+  it('un mes atrasado no oculta el mes actual', () => {
+    const debt = rent({ dueDate: date('2026-11-10') });
+
+    expect(amounts(debt).slice(0, 3)).toEqual([['2026-11', 100], ['2026-12', 100], ['2027-01', 100]]);
+  });
+
   it('un movimiento salda el próximo mes con el monto realmente pagado', () => {
     const debt = rent();
     const paid = apply(debt, applyDebtPayment(debt, 80, REFERENCE_DAY, REFERENCE_DAY));

@@ -4,6 +4,7 @@ import { CreditCard, Landmark, Pencil, X } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { toMonthKey } from '@/domain/dates';
 import { getDebtTypeLabel, isRecurringDebt, usesInstallments } from '@/domain/debt';
+import { isCardDebt } from '@/domain/debt-concept';
 import type { DebtView } from '@/domain/debt-schedule';
 import type { MonthlyDebtPayment } from '@/domain/financial-health';
 import { formatCurrency, formatDate, formatMonthYear, formatShortDate } from '@/lib/format';
@@ -27,13 +28,13 @@ export function DebtCardItem({ debt, payment, customConcepts }: DebtCardItemProp
   const [view, setView] = useState<'detail' | 'edit' | null>(null);
   const close = useCallback(() => dialogRef.current?.close(), []);
   const isPaid = Boolean(debt.paidAt);
-  const isCard = debt.type === 'CREDIT_CARD';
+  const isCard = isCardDebt(debt);
   const isRecurring = isRecurringDebt(debt.type);
   const hasInstallments = usesInstallments(debt.type);
   const hasSchedule = hasInstallments || isRecurring;
   const Icon = isCard ? CreditCard : Landmark;
   const typeLabel = getDebtTypeLabel(debt.type);
-  const shortType = isCard ? 'Tarjeta' : debt.type === 'INSTALLMENT_PURCHASE' ? 'Compra' : isRecurring ? 'Mensual' : typeLabel;
+  const shortType = isCard ? 'Tarjeta' : debt.type === 'INSTALLMENT_PURCHASE' ? 'Cuotas' : isRecurring ? 'Mensual' : typeLabel;
   const amount = formatCurrency(debt.totalAmount);
   const label = `Detalle de ${debt.name}`;
   const rowDebt = payment

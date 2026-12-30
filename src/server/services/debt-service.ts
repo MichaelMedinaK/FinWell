@@ -92,6 +92,11 @@ function changeDebt(
   });
 }
 
+export async function findDebtType(userId: string, id: string): Promise<string | undefined> {
+  const debt = await prisma.debt.findFirst({ where: { id, userId }, select: { type: true } });
+  return debt?.type;
+}
+
 export async function updateDebt(userId: string, id: string, input: DebtInput): Promise<boolean> {
   const saved = await changeDebt(userId, id, (debt) => buildDebtState(debt, input, today()), { name: input.name, type: input.type });
   if (saved) await rememberCustomConcept(userId, input.name);

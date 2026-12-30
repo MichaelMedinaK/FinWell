@@ -103,8 +103,10 @@ function listRecurringMonths(debt: ScheduledDebt, referenceDay: Date): { month: 
   const dueMonth = monthStart(debt.dueDate);
   const base = laterMonth(dueMonth, referenceDay);
   const result: { month: Date; amount: number }[] = [];
+  // Si hay un mes atrasado, después de él siguen el mes actual y los siguientes.
+  const overdueShift = monthsBetween(dueMonth, base) > 0 ? 1 : 0;
   for (let index = 0; index < RECURRING_HORIZON_MONTHS; index += 1) {
-    const month = index === 0 ? dueMonth : startOfMonthOffset(base, index);
+    const month = index === 0 ? dueMonth : startOfMonthOffset(base, index - overdueShift);
     if (debt.endMonth && monthsBetween(debt.endMonth, month) > 0) break;
     const row = findRow(debt.months ?? [], month);
     const amount = row ? pendingOf(row) : debt.totalAmount;
@@ -361,13 +363,36 @@ function withMonthAmounts(
 }
 
 /*
+ * "Marcar como pagada" salda la deuda completa sin dejar un mes pagado; aquí ese pago se expresa como
+ * la fila del mes en que se hizo, para conservarlo si la deuda vuelve a tener pagos.
+ */
+export function listRecordedMonths(debt: ScheduledDebt): DebtMonthRecord[] {
+  const months = [...(debt.months ?? [])];
+  if (!debt.paidAt || debt.totalAmount <= 0) return months;
+
+  const month = monthStart(debt.paidAt);
+  const row = findRow(months, month);
+  if (row?.paidAt) return months;
+  const amount = debt.totalAmount;
+  return [...months.filter((item) => item !== row), { month, amount, paidAmount: amount, checkedAmount: amount, paidAt: debt.paidAt }];
+}
+
+// Si la edición de una deuda pagada le agrega pagos, debe volver a quedar pendiente.
+function addsPayments(existing: ScheduledDebt, paidAt: Date, input: DebtPlanInput): boolean {
+  // Sin saldo (ej: nuevo resumen de la tarjeta) basta con que vuelva a tenerlo.
+  if (existing.totalAmount === 0) return input.totalAmount > 0;
+  if (isRecurringDebt(input.type)) return input.endMonth === null || monthsBetween(paidAt, input.endMonth) > 0;
+  if (usesInstallments(input.type)) return input.plan.length > 0;
+  return monthsBetween(paidAt, input.dueDate) > 0 && monthsBetween(existing.dueDate, input.dueDate) > 0;
+}
+
+/*
  * Estado a guardar al crear o editar. Los meses pagados nunca cambian; devuelve null si el plan
  * intenta asignar un monto a uno de ellos.
  */
 export function buildDebtState(existing: ScheduledDebt | null, input: DebtPlanInput, referenceDay: Date): DebtState | null {
-  const previous = existing?.months ?? [];
-  // Una deuda saldada que vuelve a tener saldo (ej: nuevo resumen de la tarjeta) queda pendiente otra vez.
-  const reopens = existing?.totalAmount === 0 && input.totalAmount > 0;
+  const reopens = Boolean(existing?.paidAt && addsPayments(existing, existing.paidAt, input));
+  const previous = existing && reopens ? listRecordedMonths(existing) : existing?.months ?? [];
   const paidAt = reopens ? null : existing?.paidAt ?? null;
   const base = { totalAmount: input.totalAmount, dueDate: input.dueDate, paidAt, endMonth: null };
 
@@ -375,7 +400,10 @@ export function buildDebtState(existing: ScheduledDebt | null, input: DebtPlanIn
     const keepsOverrides = existing !== null && isRecurringDebt(existing.type);
     const rows = keepsOverrides ? previous : previous.filter((row) => row.paidAt);
     const months = keepUntil(withMonthAmounts(rows, input.plan, input.totalAmount), input.endMonth);
-    return { ...base, endMonth: input.endMonth, remainingInstallments: 1, months };
+    // El próximo vencimiento no puede quedar en un mes ya pagado.
+    let dueMonth = monthStart(input.dueDate);
+    while (findRow(months, dueMonth)?.paidAt) dueMonth = startOfMonthOffset(dueMonth, 1);
+    return { ...base, dueDate: dateInMonth(dueMonth, input.dueDate), endMonth: input.endMonth, remainingInstallments: 1, months };
   }
 
   if (!usesInstallments(input.type)) {

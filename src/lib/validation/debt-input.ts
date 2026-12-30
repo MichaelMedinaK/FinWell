@@ -1,6 +1,6 @@
 import { monthsBetween, parseDateOnly, parseMonthKey, toMonthKey } from '@/domain/dates';
 import { isDebtType, isRecurringDebt, usesInstallments, type DebtType } from '@/domain/debt';
-import { normalizeConceptName } from '@/domain/debt-concept';
+import { allowsInstallments, normalizeConceptName } from '@/domain/debt-concept';
 import { roundMoney, type PlannedMonth } from '@/domain/debt-schedule';
 import { parseNumber, readText, type FieldErrors, type RawFormValues, type ValidationResult } from './form-values';
 
@@ -53,7 +53,8 @@ function validatePlan(plan: PlannedMonth[] | null, totalAmount: number | null, d
   return undefined;
 }
 
-export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInput> {
+// `currentType` es el tipo guardado de la deuda que se está editando.
+export function parseDebtInput(values: RawFormValues, currentType?: string): ValidationResult<DebtInput> {
   const errors: FieldErrors<keyof DebtInput> = {};
 
   const name = normalizeConceptName(readText(values, 'name'));
@@ -62,6 +63,7 @@ export function parseDebtInput(values: RawFormValues): ValidationResult<DebtInpu
 
   const type = readText(values, 'type') || 'DEBT';
   if (!isDebtType(type)) errors.type = 'Selecciona un tipo válido.';
+  else if (name && usesInstallments(type) && !allowsInstallments(name, currentType)) errors.type = 'Las cuotas son solo para préstamos.';
 
   const totalAmount = parseNumber(readText(values, 'totalAmount'));
   if (totalAmount === null || totalAmount <= 0) errors.totalAmount = 'Ingresa un monto mayor a 0.';

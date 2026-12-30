@@ -9,8 +9,8 @@ const parseTransactionInput = (values: Record<string, unknown>) => parseWithSubt
 describe('parseDebtInput', () => {
   const plan = (...rows: [string, number][]) => JSON.stringify(rows.map(([month, amount]) => ({ month, amount })));
   const validValues = {
-    name: '  Tarjeta Visa ',
-    type: 'CREDIT_CARD',
+    name: '  Préstamo auto ',
+    type: 'INSTALLMENT_PURCHASE',
     totalAmount: '450000',
     dueDate: '2026-10-25',
     plan: plan(['2026-10', 100000], ['2026-11', 150000]),
@@ -21,8 +21,8 @@ describe('parseDebtInput', () => {
     expect(parseDebtInput(validValues)).toEqual({
       success: true,
       data: {
-        name: 'Tarjeta Visa',
-        type: 'CREDIT_CARD',
+        name: 'Préstamo auto',
+        type: 'INSTALLMENT_PURCHASE',
         totalAmount: 450000,
         dueDate: new Date('2026-10-25T00:00:00.000Z'),
         endMonth: null,
@@ -70,6 +70,13 @@ describe('parseDebtInput', () => {
     if (!result.success) {
       expect(Object.keys(result.errors).sort()).toEqual(['dueDate', 'name', 'plan', 'totalAmount']);
     }
+  });
+
+  it('only allows new installments for loans, keeping the ones already saved', () => {
+    const card = { ...validValues, name: 'Tarjeta Visa', type: 'CREDIT_CARD' };
+    const created = parseDebtInput(card);
+    expect(!created.success && Object.keys(created.errors)).toEqual(['type']);
+    expect(parseDebtInput(card, 'CREDIT_CARD').success).toBe(true);
   });
 
   it('rejects an unknown debt type', () => {

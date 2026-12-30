@@ -11,6 +11,7 @@ import { isPersistenceError, PERSISTENCE_ERROR_MESSAGE } from '@/server/persiste
 import {
   createDebt,
   deleteDebt,
+  findDebtType,
   setDebtEndMonth,
   setDebtMonthAmount,
   setDebtMonthPaid,
@@ -39,7 +40,7 @@ export async function createDebtAction(_previousState: FormState, formData: Form
 
 export async function updateDebtAction(id: string, _previousState: FormState, formData: FormData): Promise<FormState> {
   const userId = await requireUserId();
-  const result = parseDebtInput(Object.fromEntries(formData));
+  const result = parseDebtInput(Object.fromEntries(formData), await findDebtType(userId, id));
   if (!result.success) {
     return { status: 'error', message: 'Revisa los campos marcados.', errors: result.errors };
   }

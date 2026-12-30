@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { today } from '@/domain/dates';
+import { isCardDebt } from '@/domain/debt-concept';
 import { countProjectionMonths, listMonthlyDebtPayments, listProjectionMonths, resolveProjectionMonth, summarizeMonthlyDebtProgress } from '@/domain/financial-health';
 import { formatCurrency, formatMonthName } from '@/lib/format';
 import { DebtList } from '@/components/debts/DebtList';
@@ -30,7 +31,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   const monthDebts = listMonthlyDebtPayments(debts, referenceDay, month.offset);
   // Una deuda con varias cuotas atrasadas cuenta una sola vez.
   const pendingMonthDebts = [...new Map(monthDebts.filter((payment) => !payment.isPaid).map(({ debt }) => [debt.id, debt])).values()];
-  const creditCardCount = pendingMonthDebts.filter((debt) => debt.type === 'CREDIT_CARD').length;
+  const creditCardCount = pendingMonthDebts.filter(isCardDebt).length;
   const debtCount = pendingMonthDebts.length - creditCardCount;
   const unassignedDebts = month.offset === 0 ? pendingDebts.filter((debt) => debt.nextAmount === null && debt.unplanned > 0) : [];
   const openPersonalDebts = personal.debts.filter((debt) => !debt.settled);

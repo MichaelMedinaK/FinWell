@@ -8,7 +8,7 @@ export type DebtType = (typeof DEBT_TYPES)[number];
 
 export const DEBT_TYPE_LABELS: Record<DebtType, string> = {
   DEBT: 'Deuda',
-  INSTALLMENT_PURCHASE: 'Compra en cuotas',
+  INSTALLMENT_PURCHASE: 'En cuotas',
   CREDIT_CARD: 'Tarjeta de crédito',
   MONTHLY_RECURRING: 'Pago mensual recurrente',
 };

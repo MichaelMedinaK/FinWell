@@ -2,9 +2,10 @@
 
 import { Loader2, Plus, Save } from 'lucide-react';
 import { useActionState, useEffect, useState } from 'react';
-import { monthsBetween, parseDateOnly, parseMonthKey, startOfMonthOffset, toDateKey, toMonthKey, today } from '@/domain/dates';
+import { addMonths, monthsBetween, parseDateOnly, parseMonthKey, startOfMonthOffset, toDateKey, toMonthKey, today } from '@/domain/dates';
 import { isRecurringDebt, usesInstallments, type DebtType } from '@/domain/debt';
-import { laterMonth, listPendingInstallments, monthStart, roundMoney, toPlanRows, type DebtView } from '@/domain/debt-schedule';
+import { allowsInstallments, isLoanConcept } from '@/domain/debt-concept';
+import { laterMonth, listPendingInstallments, listRecordedMonths, monthStart, roundMoney, toPlanRows, type DebtView } from '@/domain/debt-schedule';
 import { cn } from '@/lib/cn';
 import { formatCurrency, formatMonthYear } from '@/lib/format';
 import { INITIAL_FORM_STATE } from '@/lib/form-state';
@@ -31,10 +32,10 @@ function toPaymentMode(type: string): PaymentMode {
   return usesInstallments(type) ? 'plan' : 'once';
 }
 
-function toDebtType(mode: PaymentMode, isCard: boolean): DebtType {
+function toDebtType(mode: PaymentMode, keepsCardType: boolean): DebtType {
   if (mode === 'once') return 'DEBT';
   if (mode === 'monthly') return 'MONTHLY_RECURRING';
-  return isCard ? 'CREDIT_CARD' : 'INSTALLMENT_PURCHASE';
+  return keepsCardType ? 'CREDIT_CARD' : 'INSTALLMENT_PURCHASE';
 }
 
 // El mes del vencimiento define en qué mes cuenta el pago (ver sumMonthlyInstallments).
@@ -47,7 +48,8 @@ function describeDueMonth(dueDate: Date): string {
 }
 
 function initialPlanRows(debt: DebtView | undefined): PlanRow[] {
-  if (!debt || !usesInstallments(debt.type)) return [];
+  // En una deuda pagada no queda nada pendiente: escribir un mes la vuelve a abrir.
+  if (!debt || debt.paidAt || !usesInstallments(debt.type)) return [];
   return toPlanRows(debt, today())
     .filter((row) => !row.paidAt && row.amount > row.paidAmount)
     .sort((first, second) => first.month.getTime() - second.month.getTime())
@@ -119,20 +121,24 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   const { formRef, handleSubmit } = useResettableFormSubmit(state, formAction);
   const [name, setName] = useState(debt?.name ?? '');
   const errors = state.errors ?? {};
-  const [mode, setMode] = useState<PaymentMode>(debt ? toPaymentMode(debt.type) : 'once');
-  const [isCard, setIsCard] = useState(debt?.type === 'CREDIT_CARD');
+  const [selectedMode, setSelectedMode] = useState<PaymentMode>(debt ? toPaymentMode(debt.type) : 'once');
+  const allowsPlan = allowsInstallments(name, debt?.type);
+  const mode = selectedMode === 'plan' && !allowsPlan ? 'once' : selectedMode;
+  const paymentModes = allowsPlan ? PAYMENT_MODES : PAYMENT_MODES.filter(([option]) => option !== 'plan');
   const [totalAmount, setTotalAmount] = useState(debt ? String(debt.totalAmount) : '');
-  const [dueDate, setDueDate] = useState(debt ? toDateKey(debt.dueDate) : '');
+  // Mientras no se escriba una fecha, un gasto de cada mes propone el mes siguiente.
+  const [typedDueDate, setTypedDueDate] = useState(debt ? toDateKey(debt.dueDate) : null);
+  const dueDate = typedDueDate ?? (mode === 'monthly' ? toDateKey(addMonths(today(), 1)) : '');
   const [planMonthKey, setPlanMonthKey] = useState(debt ? toMonthKey(debt.dueDate) : '');
   const [planRows, setPlanRows] = useState<PlanRow[]>(() => initialPlanRows(debt));
   const [duration, setDuration] = useState<Duration>(debt?.endMonth ? 'until' : 'forever');
   const [endMonth, setEndMonth] = useState(debt?.endMonth ? toMonthKey(debt.endMonth) : '');
   const [monthAmounts, setMonthAmounts] = useState(() => initialMonthAmounts(debt));
-  const paidMonths = (debt?.months ?? [])
-    .filter((row) => row.paidAt)
+  const paidRows = (debt ? listRecordedMonths(debt) : []).filter((row) => row.paidAt);
+  const paidMonths = [...paidRows]
     .sort((first, second) => first.month.getTime() - second.month.getTime())
     .map((row) => ({ month: toMonthKey(row.month), amount: row.paidAmount }));
-  const type = toDebtType(mode, isCard);
+  const type = toDebtType(mode, debt?.type === 'CREDIT_CARD' && !isLoanConcept(name));
   const isRecurring = mode === 'monthly';
   const isPlan = mode === 'plan';
   const parsedDueDate = parseDateOnly(dueDate);
@@ -153,7 +159,7 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
   }, [state, onSaved]);
 
   function changeDueDate(value: string) {
-    setDueDate(value);
+    setTypedDueDate(value);
     const date = parseDateOnly(value);
     // Al teclear el año en el PC aparecen fechas intermedias (ej. año 0202) que no deben mover el plan.
     if (!date || date.getUTCFullYear() < 2000 || toMonthKey(date) === planMonthKey) return;
@@ -169,7 +175,7 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
         remainingInstallments: 1,
         dueDate: parsedDueDate,
         endMonth: parseMonthKey(selectedEndMonth),
-        months: (debt?.months ?? []).filter((row) => row.paidAt),
+        months: paidRows,
       }, today()).map((installment) => {
         const key = toMonthKey(installment.month);
         const value = monthAmounts[key] ?? totalAmount;
@@ -199,14 +205,8 @@ export function DebtForm({ customConcepts, debt, onSaved }: DebtFormProps) {
         <ConceptCombobox id="name" value={name} customConcepts={customConcepts} invalid={Boolean(errors.name)} onChange={setName} />
       </FormField>
 
-      <ChoiceGroup legend="¿Cómo se paga?" name="mode" options={PAYMENT_MODES} value={mode} onChange={setMode} />
-
-      {isPlan && (
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={isCard} onChange={(event) => setIsCard(event.target.checked)} />
-          Es una tarjeta de crédito
-        </label>
-      )}
+      <ChoiceGroup legend="¿Cómo se paga?" name="mode" options={paymentModes} value={mode} onChange={setSelectedMode} />
+      {!allowsPlan && <p className="!mt-1 text-xs text-slate-500">«En cuotas» aparece al elegir un préstamo o crédito.</p>}
 
       <div className="grid grid-cols-2 gap-3">
         <FormField

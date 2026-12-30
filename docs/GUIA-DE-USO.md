@@ -128,9 +128,9 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
 | Concepto | Sí | Lista desplegable con buscador: elige uno precargado (alquiler, recibo del agua, luz, gas, internet, préstamos…) o escribe uno nuevo (máx. 80 caracteres). Escribir *master* o *visa* sugiere **Tarjeta de crédito** |
-| ¿Cómo se paga? | Sí | **Una vez**, **Cada mes** (se repite: alquiler, luz, gimnasio…) o **En cuotas** (plan de pagos; marca **Es una tarjeta de crédito** si corresponde) |
+| ¿Cómo se paga? | Sí | **Una vez**, **Cada mes** (se repite: alquiler, luz, tarjeta de crédito…) o **En cuotas** (**solo para préstamos**: aparece al elegir un concepto con *préstamo* o *crédito* que no sea una tarjeta) |
 | Monto | Sí | Mayor a 0. Se llama **Monto mensual** en un gasto de cada mes y **Total que debo** en un plan |
-| Fecha | Sí | Fecha límite, próximo vencimiento o primer pago. **Su mes define en qué mes cuenta**: una tarjeta que vence el mes próximo suma a los gastos de ese mes y no a los del actual |
+| Fecha | Sí | Fecha límite, próximo vencimiento o primer pago. **Su mes define en qué mes cuenta**. Al elegir **Cada mes** viene puesta en el mes siguiente y puedes cambiarla |
 | ¿Hasta cuándo? | Solo en Cada mes | **Sin fecha de fin** o **Hasta un mes** (eliges mes y año) |
 
 - Los conceptos precargados son un catálogo fijo definido por el administrador. Si escribes uno nuevo, queda guardado en la lista (marcado como *Tuyo*) **solo para tu cuenta**; nadie más lo ve.
@@ -139,7 +139,7 @@ Usa **Marcar como realizada** para retirar una nota de las alertas sin borrar su
 
 ### Gastos que se repiten cada mes
 
-El monto se copia a todos los meses. Si el monto varía (por ejemplo, el resumen de la tarjeta), elige **Hasta un mes**: aparece **Monto de cada mes**, con la fecha de pago de cada uno, para escribir lo que toca pagar en cada mes y ver el total. La fecha es el mismo día todos los meses y los campos vacíos usan el monto mensual. También puedes cambiarlos después con **Editar**.
+El monto se copia a todos los meses. Si el monto varía (por ejemplo, el resumen de la tarjeta), elige **Hasta un mes**: aparece **Monto de cada mes**, con la fecha de pago de cada uno, para escribir lo que toca pagar en cada mes y ver el total. La fecha es el mismo día todos los meses y los campos vacíos usan el monto mensual. También puedes cambiarlos después con **Editar**. Si la deuda ya figuraba como pagada y le agregas meses, vuelve a quedar pendiente: el mes que pagaste se mantiene pagado y los siguientes no.
 
 Abre la fila para ver **Pagos mes a mes**:
 
@@ -149,9 +149,9 @@ Abre la fila para ver **Pagos mes a mes**:
 
 Los gastos de cada mes no suman a la **Deuda total** que ven tus amigos (no son un saldo), pero sí a lo que debes pagar en cada mes y a la carga de deudas.
 
-### Plan de pagos (tarjeta de crédito, compras en cuotas)
+### Plan de pagos (préstamos)
 
-Ingresa el total que debes (por ejemplo, el resumen de tu tarjeta) y reparte cuánto pagas cada mes:
+Las cuotas son solo para préstamos; las tarjetas de crédito se cargan con **Cada mes** y el monto de cada resumen. Ingresa el total que debes y reparte cuánto pagas cada mes:
 
 - **+ Agregar _mes_** añade el mes siguiente con el monto anterior propuesto.
 - **Dividir en N cuotas iguales** llena los meses de una vez; después puedes cambiar cualquiera.
@@ -159,9 +159,9 @@ Ingresa el total que debes (por ejemplo, el resumen de tu tarjeta) y reparte cu�
 - Arriba siempre ves cuánto **falta asignar**. No puedes guardar un plan que supere el saldo.
 - Puedes **guardar un plan incompleto**: el detalle y la fila muestran cuánto queda **sin planificar**.
 
-Para cambiar los meses pendientes, abre la fila y pulsa **Editar plan** (o **Completar plan**). Lo ya pagado aparece bloqueado y no cambia. Si llega un resumen nuevo, actualiza el **Saldo que debo** y agrega o ajusta los meses; si la tarjeta ya estaba saldada, vuelve a quedar pendiente.
+Para cambiar los meses pendientes, abre la fila y pulsa **Editar plan** (o **Completar plan**). Lo ya pagado aparece bloqueado y no cambia. Si cambia el saldo, actualiza el **Saldo que debo** y agrega o ajusta los meses; si la deuda ya estaba saldada, vuelve a quedar pendiente.
 
-Las compras en cuotas y tarjetas que ya tenías siguen repartidas en cuotas iguales hasta que edites su plan.
+Las tarjetas y compras que ya tenías cargadas en cuotas se conservan y puedes seguir editando su plan.
 
 ### Cómo se descuentan los pagos
 
@@ -259,6 +259,7 @@ El primer administrador se crea desde la terminal con `npm run db:make-admin -- 
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 30-12-2026 | 0.16.0 | **En cuotas** queda solo para préstamos (las tarjetas se cargan con **Cada mes**) y el vencimiento de **Cada mes** se propone en el mes siguiente. |
 | 29-12-2026 | 0.15.0 | **Deudas**: gastos de cada mes con fecha de fin y monto propio por mes; **plan de pagos** mes a mes para tarjetas y compras en cuotas; **✓** por mes. |
 | 11-12-2026 | 0.14.0 | Sección **Amigos**: solicitudes de conexión, resumen compartido de solo lectura (dinero y deuda total) y gastos en común con pagos entre ustedes. |
 | 06-12-2026 | 0.13.0 | El Resumen ya no incluye el formulario de movimientos, Mis cuentas ni el botón flotante **+**: esas acciones viven solo en Movimientos. |
