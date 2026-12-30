@@ -331,10 +331,27 @@ function keepUntil(rows: readonly DebtMonthRecord[], endMonth: Date | null): Deb
   return rows.filter((row) => row.paidAt || row.paidAmount > 0 || !endMonth || monthsBetween(endMonth, row.month) <= 0);
 }
 
+// El próximo vencimiento de un gasto mensual no puede quedar en un mes ya pagado.
+function skipPaidMonths(dueDate: Date, rows: readonly DebtMonthRecord[]): Date {
+  let month = monthStart(dueDate);
+  while (findRow(rows, month)?.paidAt) month = startOfMonthOffset(month, 1);
+  return dateInMonth(month, dueDate);
+}
+
+function repeatsAfter(paidAt: Date, endMonth: Date | null): boolean {
+  return endMonth === null || monthsBetween(paidAt, endMonth) > 0;
+}
+
 /** Corta (o reanuda) la repetición conservando los meses anteriores y lo ya pagado. */
 export function setRecurrenceEnd(debt: ScheduledDebt, endMonth: Date | null): DebtState | null {
   if (!isRecurringDebt(debt.type)) return null;
-  return toState(debt, keepUntil(debt.months ?? [], endMonth), { endMonth });
+  // Una deuda marcada como pagada que vuelve a tener meses por delante queda pendiente otra vez.
+  if (!debt.paidAt || !repeatsAfter(debt.paidAt, endMonth)) {
+    return toState(debt, keepUntil(debt.months ?? [], endMonth), { endMonth });
+  }
+  const months = keepUntil(listRecordedMonths(debt), endMonth);
+  const dueDate = dateInMonth(laterMonth(debt.dueDate, debt.paidAt), debt.dueDate);
+  return toState(debt, months, { endMonth, paidAt: null, dueDate: skipPaidMonths(dueDate, months) });
 }
 
 export interface DebtPlanInput {
@@ -381,7 +398,7 @@ export function listRecordedMonths(debt: ScheduledDebt): DebtMonthRecord[] {
 function addsPayments(existing: ScheduledDebt, paidAt: Date, input: DebtPlanInput): boolean {
   // Sin saldo (ej: nuevo resumen de la tarjeta) basta con que vuelva a tenerlo.
   if (existing.totalAmount === 0) return input.totalAmount > 0;
-  if (isRecurringDebt(input.type)) return input.endMonth === null || monthsBetween(paidAt, input.endMonth) > 0;
+  if (isRecurringDebt(input.type)) return repeatsAfter(paidAt, input.endMonth);
   if (usesInstallments(input.type)) return input.plan.length > 0;
   return monthsBetween(paidAt, input.dueDate) > 0 && monthsBetween(existing.dueDate, input.dueDate) > 0;
 }
@@ -400,10 +417,7 @@ export function buildDebtState(existing: ScheduledDebt | null, input: DebtPlanIn
     const keepsOverrides = existing !== null && isRecurringDebt(existing.type);
     const rows = keepsOverrides ? previous : previous.filter((row) => row.paidAt);
     const months = keepUntil(withMonthAmounts(rows, input.plan, input.totalAmount), input.endMonth);
-    // El próximo vencimiento no puede quedar en un mes ya pagado.
-    let dueMonth = monthStart(input.dueDate);
-    while (findRow(months, dueMonth)?.paidAt) dueMonth = startOfMonthOffset(dueMonth, 1);
-    return { ...base, dueDate: dateInMonth(dueMonth, input.dueDate), endMonth: input.endMonth, remainingInstallments: 1, months };
+    return { ...base, dueDate: skipPaidMonths(input.dueDate, months), endMonth: input.endMonth, remainingInstallments: 1, months };
   }
 
   if (!usesInstallments(input.type)) {

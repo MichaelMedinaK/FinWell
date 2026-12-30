@@ -10,9 +10,12 @@ const monthNameFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: 'long', 
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
-// Decimales que usa la moneda principal (CLP: 0; USD: 2).
-export const CURRENCY_DECIMALS =
-  new Intl.NumberFormat(APP_LOCALE, { style: 'currency', currency: APP_CURRENCY }).resolvedOptions().maximumFractionDigits ?? 2;
+// Decimales que usa una moneda (CLP: 0; USD: 2).
+export function currencyDecimals(currency: string): number {
+  return new Intl.NumberFormat(APP_LOCALE, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+}
+
+export const CURRENCY_DECIMALS = currencyDecimals(APP_CURRENCY);
 
 export const CURRENCY_SYMBOL =
   new Intl.NumberFormat(APP_LOCALE, { style: 'currency', currency: APP_CURRENCY, currencyDisplay: 'narrowSymbol' })

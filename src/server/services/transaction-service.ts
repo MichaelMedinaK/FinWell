@@ -34,13 +34,22 @@ function filtersToWhere(userId: string, filters: TransactionFilters): Prisma.Tra
   return where;
 }
 
-export function listRecentTransactions(userId: string, filters: TransactionFilters = {}, limit: number = DEFAULT_LIST_LIMIT) {
+function findTransactions(userId: string, filters: TransactionFilters, limit?: number) {
   return prisma.transaction.findMany({
     where: filtersToWhere(userId, filters),
     include: { account: { select: { name: true, currency: true } } },
     orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
     take: limit,
   });
+}
+
+export function listRecentTransactions(userId: string, filters: TransactionFilters = {}, limit: number = DEFAULT_LIST_LIMIT) {
+  return findTransactions(userId, filters, limit);
+}
+
+/** Todos los que coinciden con los filtros, sin el límite de la pantalla. */
+export function listAllTransactions(userId: string, filters: TransactionFilters = {}) {
+  return findTransactions(userId, filters);
 }
 
 export function listTransactionsSince(userId: string, since: Date) {

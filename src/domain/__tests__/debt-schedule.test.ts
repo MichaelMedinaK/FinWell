@@ -95,6 +95,19 @@ describe('gasto mensual', () => {
     expect(cut.months).toMatchObject([{ month: month('2026-12'), paidAmount: 100 }]);
   });
 
+  it('una deuda marcada como pagada vuelve a contar al elegir "sin fecha de fin"', () => {
+    const settled = rent({ paidAt: REFERENCE_DAY });
+    expect(perMonth(settled)).toEqual([0, 0, 0, 0]);
+
+    const reopened = apply(settled, setRecurrenceEnd(settled, null));
+
+    expect(reopened.paidAt).toBeNull();
+    expect(toDateKey(reopened.dueDate)).toBe('2027-01-10');
+    expect(perMonth(reopened)).toEqual([0, 100, 100, 100]);
+    expect(listMonthlyDebtPayments([reopened], REFERENCE_DAY, 0)).toMatchObject([{ isPaid: true, amount: 100 }]);
+    expect(setRecurrenceEnd(settled, month('2026-12'))?.paidAt).toEqual(REFERENCE_DAY);
+  });
+
   it('el ✓ paga solo ese mes, avanza el vencimiento y se puede deshacer', () => {
     const debt = rent();
     const paid = apply(debt, checkDebtMonth(debt, month('2026-12'), REFERENCE_DAY, REFERENCE_DAY));

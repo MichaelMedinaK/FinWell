@@ -89,6 +89,7 @@ Quien entra con Google por primera vez debe indicar su fecha de nacimiento una �
 - **Bienvenida (`/bienvenida`)**: asistente de 4 pasos tras el registro para cargar ingreso mensual promedio y deudas conocidas (se puede omitir).
 - **Dashboard**: balance actual, entradas/salidas del día y del mes, gráficos de 7 días y 6 meses, y "Carga de deudas" (cuotas / ingreso) si el usuario indicó su ingreso.
 - **Movimientos**: registro y eliminación de entradas y salidas, con tipos configurables.
+- **Descarga en Excel**: movimientos (con los filtros aplicados) y deudas con sus pagos por mes.
 - **Administración** (`/admin`, solo rol ADMIN): tipos de ingreso/gasto y roles de usuario.
 - **Deudas**: botones compactos **+ Deuda** / **+ Cobro**, un solo resumen del mes (total, "N deudas · N tarjetas" y avance), lista compacta de 2 líneas por deuda (concepto, tipo y vencimiento, monto y estado) con ✓ por mes; al tocar una fila se abre el detalle (bottom sheet en móvil, modal en escritorio) con los pagos mes a mes. Pagos de una vez, de cada mes (con o sin fecha de fin, con monto propio por mes) o en cuotas (solo préstamos) con plan de pagos mensual, y conceptos precargados y propios.
 - **Cobros y notas**: dinero que te deben y recordatorios privados, con avisos en Alertas.

@@ -71,11 +71,15 @@ function RepetitionForm({ debt, firstMonth }: { debt: DebtView; firstMonth: Date
             <option key={toMonthKey(month)} value={toMonthKey(month)}>{formatMonthYear(month)}</option>
           ))}
         </select>
-        <button type="button" className="btn-secondary" disabled={isPending || value === savedValue} onClick={save}>
+        <button type="button" className="btn-secondary" disabled={isPending || (value === savedValue && !debt.paidAt)} onClick={save}>
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : 'Guardar'}
         </button>
       </div>
-      <p className="mt-1 text-xs text-slate-500">Cortar la repetición conserva los meses anteriores.</p>
+      <p className="mt-1 text-xs text-slate-500">
+        {debt.paidAt
+          ? 'Está marcada como pagada. Guarda con los meses que faltan para que vuelva a contar.'
+          : 'Cortar la repetición conserva los meses anteriores.'}
+      </p>
       {error && <p className="form-error" role="alert">{error}</p>}
     </div>
   );

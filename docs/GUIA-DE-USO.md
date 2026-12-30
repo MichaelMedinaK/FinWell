@@ -78,6 +78,8 @@ En esta página ves tu **Balance actual** junto con las **Entradas** y **Salidas
 
 Debajo, el bloque **Filtrar movimientos** permite buscar por texto (descripción o categoría), tipo (entrada o salida), cuenta (o *Sin cuenta*) y rango de fechas. Los filtros quedan en la dirección de la página; usa **Limpiar filtros** para volver a la lista completa. Sin filtros se muestran los 50 movimientos más recientes.
 
+**Descargar Excel** (junto al título de la lista) baja un archivo `.xlsx` con **todos** los movimientos que cumplen los filtros puestos (sin filtros, todo tu historial, no solo los 50 de la pantalla): fecha, tipo, categoría, descripción, cuenta, moneda y el monto en la columna **Entrada** o **Salida**.
+
 | Campo | Obligatorio | Notas |
 |-------|:-----------:|-------|
 | Entrada o salida y categoría | Sí | La **categoría** (antes «tipo» y «categoría» por separado) es la lista que define el administrador. Por defecto, salidas: *gasto diario*, *pago de una deuda agendada*, *gasto fijo* u *otro gasto*, más los **gastos hormiga** (ver abajo); entradas: *sueldo*, *ingreso informal* u *otro ingreso*. Un administrador puede agregar, renombrar o desactivar estas opciones (ver Administración). Al pagar una deuda, FinWell descuenta el monto y mueve el próximo vencimiento (ver **Cómo se descuentan los pagos** en Deudas) |
@@ -106,6 +108,8 @@ La lista de abajo muestra qué debes pagar en el mes elegido. Cada fila indica l
 Con **Ordenar por** eliges **Fecha de pago** (predeterminado), **Orden alfabético** o **Monto (mayor primero)**.
 
 Cada deuda ocupa una fila compacta tanto en el celular como en el PC. Toca o pulsa la fila para ver el detalle, **Editar** o eliminar. Más abajo están **Cobros y compromisos** y **Notas y recordatorios**.
+
+**Descargar Excel** (debajo de la lista) baja todas tus deudas, sin importar el mes elegido, en dos hojas: **Deudas** (una fila por deuda, con estado, monto, próximo vencimiento y hasta cuándo se repite) y **Pagos por mes** (lo pagado y lo que falta de cada mes, hasta el último mes del selector). No incluye cobros ni notas.
 
 Los botones de **Marcar como pagada** y **Marcar como leída** responden al instante y actualizan la página en segundo plano.
 
@@ -145,7 +149,7 @@ Abre la fila para ver **Pagos mes a mes**:
 
 - **Cambiar un mes**: toca su monto y elige **Solo este mes** (los demás no cambian) o **De este mes en adelante** (los meses anteriores conservan su monto).
 - **Pagar un mes**: usa su **✓**. El vencimiento pasa solo al mes siguiente. Puedes deshacerlo con la flecha circular.
-- **Cortar la repetición**: en **Se repite hasta** elige el último mes que se paga (o **No pagar más**) y pulsa **Guardar**. Los meses anteriores y lo ya pagado se conservan; puedes reanudarla eligiendo **Sin fecha de fin**.
+- **Cortar la repetición**: en **Se repite hasta** elige el último mes que se paga (o **No pagar más**) y pulsa **Guardar**. Los meses anteriores y lo ya pagado se conservan; puedes reanudarla eligiendo **Sin fecha de fin**. Si figuraba como pagada, al guardar con meses por delante vuelve a contar y solo queda pagado el mes en que la marcaste.
 
 Los gastos de cada mes no suman a la **Deuda total** que ven tus amigos (no son un saldo), pero sí a lo que debes pagar en cada mes y a la carga de deudas.
 
@@ -259,6 +263,7 @@ El primer administrador se crea desde la terminal con `npm run db:make-admin -- 
 
 | Fecha | Versión | Cambios |
 |-------|---------|---------|
+| 30-12-2026 | 0.17.0 | **Descargar Excel** en Movimientos (respeta los filtros) y en Deudas (deudas y pagos por mes). |
 | 30-12-2026 | 0.16.0 | **En cuotas** queda solo para préstamos (las tarjetas se cargan con **Cada mes**) y el vencimiento de **Cada mes** se propone en el mes siguiente. |
 | 29-12-2026 | 0.15.0 | **Deudas**: gastos de cada mes con fecha de fin y monto propio por mes; **plan de pagos** mes a mes para tarjetas y compras en cuotas; **✓** por mes. |
 | 11-12-2026 | 0.14.0 | Sección **Amigos**: solicitudes de conexión, resumen compartido de solo lectura (dinero y deuda total) y gastos en común con pagos entre ustedes. |

@@ -6,6 +6,7 @@ import { AccountsPanel } from '@/components/accounts/AccountsPanel';
 import { TransactionActions } from '@/components/transactions/TransactionActions';
 import { TransactionFiltersForm } from '@/components/transactions/TransactionFiltersForm';
 import { TransactionList } from '@/components/transactions/TransactionList';
+import { ExcelDownloadLink } from '@/components/ui/ExcelDownloadLink';
 import { hasTransactionFilters, parseTransactionFilters } from '@/lib/validation/transaction-filter-input';
 import { requireCompleteUser } from '@/server/auth/session';
 import { listDebtPaymentOptions } from '@/server/services/debt-service';
@@ -17,7 +18,12 @@ export const metadata: Metadata = { title: 'Movimientos' };
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireCompleteUser();
-  const filters = parseTransactionFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseTransactionFilters(params);
+  // La descarga aplica los mismos filtros que la lista.
+  const exportQuery = new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : [])),
+  ).toString();
   const [transactions, accounts, debts, subtypes, balance, monthTransactions] = await Promise.all([
     listRecentTransactions(user.id, filters),
     listAccountsWithBalance(user.id),
@@ -63,7 +69,10 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <TransactionFiltersForm filters={filters} accounts={accounts} />
 
       <section className="min-w-0 space-y-3">
-        <h2 className="font-semibold text-slate-900">{hasTransactionFilters(filters) ? 'Movimientos filtrados' : 'Últimos movimientos'}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold text-slate-900">{hasTransactionFilters(filters) ? 'Movimientos filtrados' : 'Últimos movimientos'}</h2>
+          {transactions.length > 0 && <ExcelDownloadLink href={`/api/export/movimientos${exportQuery ? `?${exportQuery}` : ''}`} />}
+        </div>
         <TransactionList transactions={transactions} subtypes={subtypes} isFiltered={hasTransactionFilters(filters)} />
       </section>
     </div>

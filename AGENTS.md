@@ -89,6 +89,11 @@ Al terminar un cambio, **preguntar al usuario** si quiere hacer commit y push. S
 - [BrandLogo.tsx](src/components/layout/BrandLogo.tsx) es siempre un enlace a `/` (sidebar, encabezado móvil, acceso y bienvenida); usarlo en cualquier vista nueva en lugar de duplicar el logo.
 - Encabezado móvil ([MobileHeader.tsx](src/components/layout/MobileHeader.tsx)): solo el ícono del logo + título de la página (sale de `NAV_ITEMS`) y el botón **Menú**; dentro del menú solo van tema, perfil, **Guía de uso** (también en la barra lateral; abre el tour del Resumen con `/?guia=1`) y cerrar sesión (la navegación ya está en la barra inferior, no repetirla; única excepción: el enlace **Administración**, solo para admins, también en la barra lateral vía `ADMIN_NAV_ITEM`). Las etiquetas de navegación están en [nav-items.ts](src/components/layout/nav-items.ts) (la de Deudas es "Deudas").
 
+## Descargas en Excel
+
+- Route handlers GET en `src/app/api/export/` (`requireCompleteUser()`, `Cache-Control: no-store`); las hojas se arman en `src/server/export/` y [excel.ts](src/server/export/excel.ts) genera el `.xlsx` con `write-excel-file` **3.x** (la 4.x exige Node 20). Las filas de deudas por mes salen de [debt-report.ts](src/domain/debt-report.ts).
+- Los enlaces usan [ExcelDownloadLink.tsx](src/components/ui/ExcelDownloadLink.tsx) (`<a>`, no `<Link>`).
+
 ## Convenciones clave
 
 - **Fechas de negocio** en medianoche UTC: usar siempre los helpers de [dates.ts](src/domain/dates.ts) (`parseDateOnly`, `toDateOnly`, `daysBetween`…), nunca `new Date(string)` directo. Formatear con `timeZone: 'UTC'` ([format.ts](src/lib/format.ts)).

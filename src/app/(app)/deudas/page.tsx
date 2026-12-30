@@ -6,6 +6,7 @@ import { formatCurrency, formatMonthName } from '@/lib/format';
 import { DebtList } from '@/components/debts/DebtList';
 import { DebtActions } from '@/components/debts/DebtActions';
 import { DebtMonthSelect } from '@/components/debts/DebtMonthSelect';
+import { ExcelDownloadLink } from '@/components/ui/ExcelDownloadLink';
 import { requireCompleteUser } from '@/server/auth/session';
 import { listCustomDebtConcepts, listDebtsWithDueInfo, sumDebtPaymentsInMonth } from '@/server/services/debt-service';
 import { listPersonalRecords } from '@/server/services/personal-record-service';
@@ -70,6 +71,11 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           <p className="card text-sm text-slate-500">Sin deudas registradas.</p>
         ) : (
           <DebtList monthPayments={monthDebts} unassignedDebts={unassignedDebts} monthName={monthName} customConcepts={customConcepts} />
+        )}
+        {debts.length > 0 && (
+          <div className="mt-2 flex justify-end">
+            <ExcelDownloadLink href="/api/export/deudas" />
+          </div>
         )}
       </section>
 
